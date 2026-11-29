@@ -1,0 +1,17 @@
+node_modules/
+data/
+logs/
+*.log
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.local.json
+*.db*
+apps/site/tools/drafts/
+apps/cet4/public/
+apps/cet4/CET4背单词.html
+/temp/
+/*_temp/

@@ -1,0 +1,40 @@
+/* 全站设计令牌「群星与诗行」：主站、背单词、登录页、控制台、QQ 页共用。
+   默认是「夜」；localStorage['site_theme']==='light' 时是「晨」（各页面在 <head> 里读它、写到 html[data-theme]）。
+   字体放在 /shared/fonts/，所有子域名都能直接用。 */
+@import url(/shared/fonts/fonts.css);
+:root,html[data-theme="dark"]{
+  --bg:#070912; --bg2:#0d1121; --card:rgba(255,255,255,.04); --card-solid:#0e1222;
+  --ink:#ece9f5; --ink2:#b9b7cc; --mut:#7c7e99; --line:rgba(236,233,245,.1); --line2:rgba(236,233,245,.18);
+  --acc:#ecc97a; --acc-ink:#15120a; --acc2:#a99cff; --acc3:#7fd3d8; --acc-soft:rgba(236,201,122,.12);
+  --bad:#ff8a7a; --good:#7fd3a8;
+  --sky:radial-gradient(1200px 700px at 78% -10%,rgba(91,72,200,.26),transparent 60%),
+        radial-gradient(900px 600px at 0% 0%,rgba(40,90,140,.2),transparent 60%),
+        linear-gradient(180deg,#0a0d1c 0%,#070912 60%);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
+  --glow:0 0 0 1px rgba(236,201,122,.25),0 18px 60px -20px rgba(169,156,255,.35);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#f3f2f7; --bg2:#e9e7f1; --card:rgba(255,255,255,.75); --card-solid:#ffffff;
+  --ink:#191a2c; --ink2:#3f4159; --mut:#7a7c94; --line:rgba(25,26,44,.1); --line2:rgba(25,26,44,.18);
+  --acc:#191a2c; --acc-ink:#ffffff; --acc2:#5a4bd0; --acc3:#22848b; --acc-soft:rgba(90,75,208,.1);
+  --bad:#c0392b; --good:#1a7f37;
+  --sky:radial-gradient(1100px 600px at 80% -10%,rgba(150,140,255,.2),transparent 60%),
+        radial-gradient(900px 600px at 0% 0%,rgba(120,200,210,.16),transparent 60%),
+        linear-gradient(180deg,#f6f5fb 0%,#f3f2f7 60%);
+  --shadow:0 1px 2px rgba(20,20,50,.05),0 10px 30px -16px rgba(20,20,50,.18);
+  --glow:0 0 0 1px rgba(90,75,208,.18),0 18px 50px -24px rgba(90,75,208,.35);
+  color-scheme:light;
+}
+:root{
+  --r:12px; --r-lg:18px;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Fraunces","Noto Serif SC","Songti SC",Georgia,serif;
+  --mono:"JetBrains Mono","Cascadia Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+html,body{margin:0;color:var(--ink)}
+body{font:15px/1.6 var(--font);background:var(--sky);background-attachment:fixed;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss03"}
+::selection{background:var(--acc2);color:#0b0d18}
+[hidden]{display:none!important}

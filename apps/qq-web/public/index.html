@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QQ</title>
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="./style.css">
+<script>try { var t = sessionStorage.getItem('site_theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <header class="bar">
+      <span class="dot" id="online" title="QQ 连接状态"></span>
+      <b id="me">QQ</b>
+      <label class="toggle" title="不加载任何图片，最省流量"><input type="checkbox" id="textOnly"> 仅文字</label>
+    </header>
+    <input id="search" type="search" placeholder="搜索群和好友" autocomplete="off">
+    <ul id="chats"></ul>
+  </aside>
+  <main id="pane">
+    <header class="bar">
+      <button id="back" class="icon" aria-label="返回会话列表">‹</button>
+      <b id="title">选一个聊天</b>
+      <span id="sub" class="mut"></span>
+    </header>
+    <div id="flow">
+      <div id="top" class="mut"></div>
+      <div id="msgs"></div>
+    </div>
+    <button id="jump" hidden>有新消息 ↓</button>
+  </main>
+</div>
+<div id="viewer" hidden><img alt=""></div>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+[
+  {
+    "w": "abandon",
+    "t": [
+      {
+        "p": "v.",
+        "c": "放弃"
+      }
+    ],
+    "s": {
+      "e": "We may abandon the first design.",
+      "c": "我们可能会放弃第一版设计。"
+    },
+    "r": 1
+  },
+  {
+    "w": "adapt",
+    "t": [
+      {
+        "p": "v.",
+        "c": "适应"
+      }
+    ],
+    "s": {
+      "e": "The seedlings adapt to the cold.",
+      "c": "幼苗逐渐适应寒冷。"
+    },
+    "r": 1
+  },
+  {
+    "w": "balance",
+    "t": [
+      {
+        "p": "v.",
+        "c": "平衡"
+      }
+    ],
+    "s": {
+      "e": "The two boxes balance on the beam.",
+      "c": "两个箱子在横梁上保持平衡。"
+    },
+    "r": 1
+  },
+  {
+    "w": "collect",
+    "t": [
+      {
+        "p": "v.",
+        "c": "收集"
+      }
+    ],
+    "s": {
+      "e": "We collect seeds in paper bags.",
+      "c": "我们用纸袋收集种子。"
+    },
+    "r": 1
+  },
+  {
+    "w": "design",
+    "t": [
+      {
+        "p": "v.",
+        "c": "设计"
+      }
+    ],
+    "s": {
+      "e": "I design lamps for small desks.",
+      "c": "我为小书桌设计台灯。"
+    },
+    "r": 1
+  },
+  {
+    "w": "explore",
+    "t": [
+      {
+        "p": "v.",
+        "c": "探索"
+      }
+    ],
+    "s": {
+      "e": "We explore the shore at dawn.",
+      "c": "我们在黎明时探索岸边。"
+    },
+    "r": 1
+  },
+  {
+    "w": "gather",
+    "t": [
+      {
+        "p": "v.",
+        "c": "聚集"
+      }
+    ],
+    "s": {
+      "e": "Neighbors gather by the gate.",
+      "c": "邻居们在门旁聚集。"
+    },
+    "r": 1
+  },
+  {
+    "w": "improve",
+    "t": [
+      {
+        "p": "v.",
+        "c": "改善"
+      }
+    ],
+    "s": {
+      "e": "New windows improve the light.",
+      "c": "新窗户改善了采光。"
+    },
+    "r": 1
+  },
+  {
+    "w": "notice",
+    "t": [
+      {
+        "p": "v.",
+        "c": "留意"
+      }
+    ],
+    "s": {
+      "e": "I notice a bird on the rail.",
+      "c": "我留意到栏杆上有只鸟。"
+    },
+    "r": 1
+  },
+  {
+    "w": "record",
+    "t": [
+      {
+        "p": "v.",
+        "c": "记录"
+      }
+    ],
+    "s": {
+      "e": "We record the water level daily.",
+      "c": "我们每天记录水位。"
+    },
+    "r": 1
+  },
+  {
+    "w": "share",
+    "t": [
+      {
+        "p": "v.",
+        "c": "分享"
+      }
+    ],
+    "s": {
+      "e": "We share a map of the garden.",
+      "c": "我们分享一张花园地图。"
+    },
+    "r": 1
+  },
+  {
+    "w": "visit",
+    "t": [
+      {
+        "p": "v.",
+        "c": "参观"
+      }
+    ],
+    "s": {
+      "e": "Our class will visit the mill.",
+      "c": "我们班将参观磨坊。"
+    },
+    "r": 1
+  }
+]

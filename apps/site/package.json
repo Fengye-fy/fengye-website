@@ -1,0 +1,17 @@
+{
+  "name": "fengye-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "枫叶个人网站 —— 零依赖站点服务（静态页 + 内容 API + 反向代理复用背单词程序的登录体系）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/site.test.js",
+    "test:all": "node test/run-all.js",
+    "test:render": "node test/render.smoke.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

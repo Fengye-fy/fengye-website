@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fengye</title>
+<meta name="description" content="fengye">
+<!-- 分享到微信/QQ/Twitter 时的卡片信息；applySite() 会按站点配置动态更新 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="fengye">
+<meta property="og:title" content="fengye">
+<meta property="og:description" content="">
+<!-- 分享图要绝对地址：微信/QQ 的抓取器不执行脚本 -->
+<meta property="og:image" content="/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
+<!-- 站点标记：单线条的 f 字形，随深浅色自适应（详见 README「视觉设计」） -->
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<!-- 首屏马上要用的两款拉丁字体先预载；中文宋体按需加载切片 -->
+<link rel="preload" href="/shared/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/shared/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/shared/fonts/fonts.css">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+
+<div id="readBar" aria-hidden="true"></div>
+<!-- 两侧的星环（宽屏才显示，fx.js 画） -->
+<div id="orrery" aria-hidden="true"></div>
+<header>
+  <div class="wrap hd">
+    <a class="brand" href="#/"><span class="mk" id="brandMark"></span><span id="brandName">fengye</span></a>
+    <nav id="nav"></nav>
+    <div class="hd-act">
+      <button class="search-btn" id="btnSearch" type="button" title="搜索（Ctrl+K）" aria-label="搜索"><span id="icoSearch"></span><span class="lb">搜索</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="btnTheme" title="切换深浅色" aria-label="切换深浅色"></button>
+      <span class="who hide" id="whoBox"></span>
+      <button class="btn ghost sm hide" id="btnLogin">登录</button>
+      <button class="btn ghost sm hide" id="btnLogout">退出</button>
+    </div>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<footer>
+  <div class="wrap ft-poem">祝看到这句话的你开心。</div>
+  <div class="wrap ft">
+    <span id="ftLeft"></span>
+    <span class="ft-links" id="ftLinks"></span>
+    <span id="ftRight"></span>
+  </div>
+</footer>
+
+<button class="icon-btn" id="toTop" type="button" title="回到顶部" aria-label="回到顶部"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="18"/><circle class="pr" cx="22" cy="22" r="18"/></svg><span>↑</span></button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<div id="cmdk" aria-hidden="true">
+  <div class="ck-box" role="dialog" aria-modal="true" aria-label="搜索与跳转">
+    <div class="ck-in"><span id="icoSearch2"></span><input id="cmdkInput" type="text" placeholder="搜文章、标签、页面…" autocomplete="off" spellcheck="false" aria-label="搜索"></div>
+    <div id="cmdkList" role="listbox"></div>
+    <div class="ck-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></div>
+  </div>
+</div>
+<div id="lightbox" role="dialog" aria-label="查看图片"></div>
+<noscript><p class="center">这个网站要开着 JavaScript 才能用。</p></noscript>
+
+<script src="/auth.js"></script>
+<script src="/js/icons.js"></script>
+<script src="/js/markdown.js"></script>
+<script src="/js/verses.js"></script>
+<script src="/js/showcase.js"></script>
+<script src="/js/fx.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

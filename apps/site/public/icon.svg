@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 44" width="40" height="44">
+  <!-- 站点标记：一条线画出的 f 字形（fengye 的首字母）。
+       纯黑白、无填色，只靠线宽和弧度立形；随系统深浅色自动换线色。
+       同一形状在 public/index.html 里以 MARK_SVG 常量内联使用，改这里记得同步。 -->
+  <style>
+    path{fill:none;stroke:#111111;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+    @media (prefers-color-scheme:dark){path{stroke:#f2f2f2}}
+  </style>
+  <path d="M31 8.5c-6.3 0-9.6 3.5-9.6 10.4v14.3c0 3.4-1.7 5.1-4.7 5.3"/>
+  <path d="M12.5 18.9h17.6"/>
+</svg>

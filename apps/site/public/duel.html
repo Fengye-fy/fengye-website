@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>黑白空战 · fengye</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="stylesheet" href="/shared/fonts/fonts.css">
+<style>
+/* 配色「群星与诗行」：默认是夜，选过「晨」才是浅色；和主站一致 */
+:root{
+  --bg:#f3f2f7; --bg2:#ebe9f3; --card:#ffffff;
+  --ink:#191a2c; --ink2:#3f4159; --mut:#6a6c84; --line:#dcdae8;
+  --acc:#191a2c; --acc-ink:#ffffff; --acc2:#5a4bd0; --acc3:#22848b;
+  --sky:radial-gradient(1100px 600px at 80% -10%,rgba(150,140,255,.2),transparent 60%),linear-gradient(180deg,#f6f5fb 0%,#f3f2f7 60%);
+  --r:10px; --r-lg:16px; --maxw:720px;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Fraunces","Noto Serif SC","Songti SC",Georgia,serif;
+  --mono:"JetBrains Mono","Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+html[data-theme="dark"]{
+  --bg:#070912; --bg2:#121629; --card:#0e1222;
+  --ink:#ece9f5; --ink2:#b9b7cc; --mut:#8f91ad; --line:#20253d;
+  --acc:#ecc97a; --acc-ink:#15120a; --acc2:#a99cff; --acc3:#7fd3d8;
+  --sky:radial-gradient(1200px 700px at 78% -10%,rgba(91,72,200,.26),transparent 60%),
+        radial-gradient(900px 600px at 0% 0%,rgba(40,90,140,.2),transparent 60%),linear-gradient(180deg,#0a0d1c 0%,#070912 60%);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--ink);
+  min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;
+}
+a{color:inherit;text-decoration:none;transition:opacity .18s}
+a:hover{opacity:.62}
+button{font-family:inherit}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);flex-shrink:0}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;height:46px}
+.back{font-size:13px;color:var(--ink2)}
+.title{font-family:var(--serif);font-size:16px}
+.icon-btn{
+  width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:border-color .18s,color .18s;padding:0;
+}
+.icon-btn:hover{border-color:var(--ink);color:var(--ink)}
+.icon-btn svg{width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 0}
+.col{width:min(100%,max(320px,calc((100vh - 268px)*1.6)));margin:0 auto}
+@supports (height:100dvh){
+  .col{width:min(100%,max(320px,calc((100dvh - 268px)*1.6)))}
+}
+.hud-top{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--mut);margin-bottom:8px}
+.hud-top .grow{flex:1}
+.hud{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:9px}
+.row b{flex:0 0 20px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--ink)}
+.row .nm{font-size:11px;color:var(--mut);letter-spacing:.04em;max-width:88px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.bar{flex:1;height:7px;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transition:width .12s linear}
+.bar.low i{
+  background-color:transparent;
+  background-image:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 6px);
+  animation:blink .5s steps(2,end) infinite;
+}
+@keyframes blink{50%{opacity:.3}}
+.pips{display:flex;gap:3px;flex:0 0 auto}
+.pips u{display:block;width:10px;height:6px;border:1px solid var(--line);border-radius:2px}
+.pips u.on{background:var(--ink);border-color:var(--ink)}
+.stage{position:relative}
+canvas{
+  display:block;width:100%;aspect-ratio:960/600;background:var(--bg);
+  border:1px solid var(--line);border-radius:var(--r-lg);touch-action:none;
+}
+.veil{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;text-align:center;padding:18px;border-radius:var(--r-lg);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+}
+.veil.clear{background:transparent}
+.veil.hide{display:none}
+.veil h2{font-family:var(--serif);font-size:22px;font-weight:400;letter-spacing:.06em}
+.veil .big{font-family:var(--mono);font-size:42px;font-weight:600;line-height:1.1}
+.veil .sub{font-family:var(--mono);font-size:12px;color:var(--mut)}
+.veil .sub kbd{border:1px solid var(--line);border-radius:var(--r);padding:1px 5px;font:inherit}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--ink);cursor:pointer;font-weight:500;font-size:13px;
+  padding:8px 24px;border-radius:999px;color:var(--bg);background:var(--ink);
+  transition:background .18s,color .18s;
+}
+.btn:hover{background:transparent;color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:10px 0 14px;color:var(--mut);font-size:12px;flex-shrink:0}
+.net{font-size:11px;color:var(--mut);font-family:var(--mono);letter-spacing:.04em;
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 触屏按键（手机 / 平板）---------- */
+#pads{display:none}
+html.touch #pads{display:block}
+html.touch{overscroll-behavior:none}
+:root{--pk:54px;--pkf:74px}
+@media (min-width:820px){:root{--pk:64px;--pkf:92px}}
+#pads{position:fixed;inset:0;pointer-events:none;z-index:60}
+.pad{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;pointer-events:none}
+.pad.bottom{bottom:max(10px,env(safe-area-inset-bottom))}
+/* P2 坐在对面，按键整体转 180°，方向感才对。
+   必须让开顶栏：--hdr 是 resize() 量出来的顶栏高度，不然会把「返回」和标题盖住。 */
+/* P2 在对面看，屏幕左右是反的：不加这行他看到的会是「开火在左、摇杆在右」，
+   跟 P1 的手感正好相反。row-reverse 让他看到的也是「摇杆在左、开火在右」。
+   （方向不用镜像：摇杆是「往哪推就往哪走」，绝对映射对两边都成立。） */
+.pad.top{top:calc(var(--hdr,48px) + 6px);flex-direction:row-reverse}
+@media (max-height:560px){:root{--pk:38px;--pkf:54px}}
+/* 摇杆：一个拇指就能出八向（四个方向键做不到斜向 —— 一根手指按不住两颗） */
+.stick{position:relative;width:calc(var(--pk)*2.6);height:calc(var(--pk)*2.6);border-radius:50%;
+  border:1px solid var(--line);background:var(--card);opacity:.82;touch-action:none;
+  pointer-events:auto;-webkit-tap-highlight-color:transparent;user-select:none}
+.stick i{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;
+  border-radius:50%;background:var(--ink);opacity:.85}
+.pk{display:flex;align-items:center;justify-content:center;padding:0;
+  border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);
+  font:600 13px/1 var(--font);opacity:.85;touch-action:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;pointer-events:auto;
+  width:var(--pkf);height:var(--pkf)}
+.pk.on{background:var(--ink);color:var(--bg);opacity:1;transform:scale(.94)}
+.lvrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
+.lvlab{font-size:11.5px;letter-spacing:.18em;color:var(--mut)}
+.lv{width:auto;min-width:46px;padding:6px 9px;font-size:11px}
+.map-pick{max-width:100%;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:7px 12px;font:12px var(--font)}
+@media (max-width:640px){
+  main{padding:8px 0}
+  .col{width:min(100%,max(300px,calc((100dvh - 236px)*1.6)))}
+}
+@media (max-height:640px){
+  /* 横屏手机高度就这么点。main 默认撑满后垂直居中，在矮屏上会把画布顶到下面那副按键底下；
+     改成顶部对齐并留出按键的高度，画布正好落在按键上方。 */
+  main{align-items:flex-start;padding:8px 0}
+  .col{width:min(100%,max(240px,calc((100dvh - 264px)*1.6)))}
+}
+
+/* 夜间皮肤：页面底是夜空，主按钮用星光金，标题用衬线 */
+body{background:var(--sky);background-attachment:fixed}
+html[data-theme="dark"] .btn:not(.ghost){background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+html[data-theme="dark"] .btn:not(.ghost):hover{background:transparent;color:var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink2);border-color:var(--line)}
+.btn.ghost:hover{background:transparent;color:var(--ink);border-color:var(--ink2)}
+.title,h1,h2{font-family:var(--serif)}
+::selection{background:var(--acc2);color:#0b0d18}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <a class="back" href="/#/game">← 返回</a>
+    <span class="title">黑白空战</span>
+    <button class="icon-btn" id="btnTheme" aria-label="切换深浅色"></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="col">
+      <div class="hud-top">
+        <span id="round">第 1 回合</span>
+        <span id="net" class="net"></span>
+        <span class="grow"></span>
+        <button class="icon-btn" id="btnMute" aria-label="静音"></button>
+        <button class="icon-btn" id="btnPause" aria-label="暂停"></button>
+      </div>
+      <div class="hud" id="hud"></div>
+      <div class="stage">
+        <canvas id="cv"></canvas>
+        <div class="veil" id="veil"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="pads"></div>
+
+<footer><div class="wrap">© fengye</div></footer>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const cv=$('#cv'), ctx=cv.getContext('2d');
+
+const W=960, H=600;
+const HP_MAX=100, DMG=10, MAX_WINS=5, HEAL=30;
+const ACC=2700, DAMP=9.5, VMAX=330, BSPEED=570;   // px/s²、阻尼、速度上限 px/s
+const CD_NORM=0.20, CD_RAPID=0.085, RAPID_T=4.5;  // 普通/速射间隔、速射持续 s
+/* BOSS「大肥鱼」：三倍血、体型大一号、弹伤翻倍；冲撞一次等于 5 发自己的弹 */
+const BOSS_HP=HP_MAX*3, BOSS_R=30, BOSS_DMG=DMG*2, BOSS_BR=5.5;
+const CHARGE_DMG=BOSS_DMG*5, CHARGE_SPEED=1250, CHARGE_DASH=560;
+const CHARGE_WINDUP=0.3, CHARGE_REST=1.1, CHARGE_FIRST=2.4;
+const BOSS_SPEED_MUL=0.75;
+const BOT_KITE_NEAR=155, BOT_KITE_FAR=275, BOT_KITE_DISADVANTAGED=250;
+const BOT_EVADE_MIN=0.18, BOT_HEALTH_GAP=0.18;
+/* 僵直之后的游走时间：加上僵直和蓄力，两次冲撞的间隔正好落在 4~6 秒 */
+const CHARGE_GAP=[2.3,4.3];
+/* 八向激光：一圈八条，伤害按 BOSS 的弹伤算（双倍），每条对同一目标只结算一次 */
+const BOSS_RAYS=8, BOSS_LASER_DMG=BOSS_DMG, BOSS_LASER_WINDUP=0.9, BOSS_LASER_FIRE=0.35;
+/* 追踪子弹：转速有限、只追一段时间就失效 —— 不然是必中，躲都躲不掉 */
+const HOMING_TURN=3.6, HOMING_TIME=1.6, HOMING_R=3.6;
+
+/* 旋转 180° 后自身重合，双方绝对公平 */
+const MAPS=[
+[
+  {x:170,y:140,w:74,h:74},
+  {x:716,y:140,w:74,h:74},
+  {x:170,y:386,w:74,h:74},
+  {x:716,y:386,w:74,h:74},
+  {x:448,y:268,w:64,h:64}
+],
+[
+  {x:220,y:95,w:48,h:170},{x:692,y:335,w:48,h:170},
+  {x:365,y:130,w:230,h:42},{x:365,y:428,w:230,h:42},
+  {x:415,y:268,w:54,h:64},{x:491,y:268,w:54,h:64}
+],
+[
+  {x:120,y:180,w:190,h:38},{x:310,y:180,w:38,h:150},{x:462,y:270,w:188,h:38},
+  {x:612,y:120,w:38,h:188},{x:120,y:382,w:188,h:38},{x:310,y:344,w:38,h:150},
+  {x:612,y:382,w:188,h:38},{x:612,y:344,w:38,h:150}
+],
+[
+  {x:190,y:110,w:580,h:38},{x:190,y:452,w:580,h:38},
+  {x:190,y:148,w:38,h:115},{x:732,y:337,w:38,h:115},
+  {x:300,y:238,w:95,h:42},{x:565,y:320,w:95,h:42},
+  {x:432,y:192,w:38,h:68},{x:490,y:340,w:38,h:68}
+]
+];
+const MAP_NAMES=['经典交叉','双通道','折返迷宫','环形要塞'];
+
+/* 四边中点，全部面朝场地中央；本地双人取 0/1，正好是原来的下、上对位，2/3 留给联机 */
+const SPAWN=[
+  {x:W/2,  y:H-70, facing:-Math.PI/2},
+  {x:W/2,  y:70,   facing: Math.PI/2},
+  {x:70,   y:H/2,  facing: 0},
+  {x:W-70, y:H/2,  facing: Math.PI}
+];
+
+const KIT=[
+  {up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:['Space','KeyF','KeyG']},
+  {up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',
+   fire:['Slash','Enter','Numpad0','ShiftRight','Period']}
+];
+
+const G={
+  state:'menu', timer:0, shake:0, round:1, mute:false,
+  slots:[0,1],              // 联机时改成 [0,1,2,3] 再 startRound()
+  botCount:0,               // PvE：1 号位往后都由 AI 操控
+  pve:0,                    // 0 = 不是闯关；1..4 = 第几关
+  map:0,
+  players:[],
+  prevMsg:'',
+  sampleInput:readKeyboard  // 输入来源：联机时整个换掉即可
+};
+const players=G.players;
+
+const bullets=[], particles=[], powerups=[], mines=[];
+let powerTimer=5;
+const POWER_TYPES=['mine','laser','homing','rapid','heal'];
+const POWER_INTERVAL=5, POWER_ACTIVE_MAX=10, LASER_WINDUP=.3, LASER_DAMAGE=HP_MAX-DMG, MINE_DAMAGE=DMG*2;
+const held=new Set();
+
+const rand=(a,b)=>a+Math.random()*(b-a);
+let frameDt=1/60, aiClock=0;   // 游戏内时间：AI 的计时都用它，别用墙钟（同步推进时墙钟不走）
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+
+function makePlane(slot,keys){
+  const s=SPAWN[slot];
+  return {
+    slot:slot, id:slot+1, keys:keys||null, input:{x:0,y:0,fire:false}, remote:false,
+    bot:false, boss:false, name:'', cdMul:1, speedMul:1, _orbit:slot%2===0?-1:1,
+    x:s.x, y:s.y, vx:0, vy:0, r:13, facing:s.facing,
+    hp:HP_MAX, maxHp:HP_MAX, cd:0, rapid:0, alive:true, wins:0, flash:0,
+    mineCount:0, laserCount:0, homingCount:0,
+    weapon:null, specialCd:0, laserWindup:0, laserAim:0
+  };
+}
+
+/* PvE 四关：从 1 号位开始都是 AI。
+   weave 是追击时的摆动幅度（越小越瞄得准），aim 是允许开火的角度偏差，cd 是开火冷却倍数 */
+const LEVELS=[
+  {bots:1, cd:1.9, weave:0.30, aim:0.45},
+  {bots:2, cd:1.35, weave:0.20, aim:0.30},
+  {bots:3, cd:1.0, weave:0.12, aim:0.18},
+  {bots:1, cd:1.6, weave:0.10, aim:0.14, boss:true}
+];
+
+function resetPlayers(){
+  players.length=0;
+  for(const s of G.slots) players.push(makePlane(s, KIT[s]||null));
+  /* AI 要在这里重新标记：每回合都会重建飞机 */
+  if(G.pve){
+    const L=LEVELS[G.pve-1]||LEVELS[0];
+    for(const p of players) if(p.slot>0){
+      p.bot=true; p.name='AI'; p.cdMul=L.cd;
+      if(L.boss){
+        p.boss=true; p.name='大肥鱼'; p.speedMul=BOSS_SPEED_MUL;
+        p.hp=BOSS_HP; p.maxHp=BOSS_HP; p.r=BOSS_R;
+        p.charge={state:'roam', t:CHARGE_FIRST, dx:1, dy:0, aim:p.facing, dist:0, hit:{},
+                  laserAim:0, next:'dash'};    // next：下一次放哪个技能；冲撞打头阵，之后和激光交替
+      }
+    }
+  }
+}
+
+function obstacles(){ return MAPS[G.map]||MAPS[0]; }
+
+function startPve(level,mapId){
+  const L=LEVELS[level-1]||LEVELS[0];
+  if(mapId!=null) G.map=clamp(Math.round(Number(mapId)||0),0,MAPS.length-1);
+  G.pve=level; G.botCount=L.bots;
+  G.pveResult=null;
+  G.slots=[];
+  for(let i=0;i<=L.bots;i++) G.slots.push(i);
+  G.round=1;
+  players.forEach(p=>p.wins=0);
+  startRound();
+}
+
+/* 线段与矩形是否相交（Liang-Barsky）。用来判断 AI 和目标之间有没有障碍物挡着 */
+function segRect(x1,y1,x2,y2,o){
+  let t0=0,t1=1;
+  const dx=x2-x1, dy=y2-y1;
+  const p=[-dx,dx,-dy,dy], q=[x1-o.x,o.x+o.w-x1,y1-o.y,o.y+o.h-y1];
+  for(let i=0;i<4;i++){
+    if(p[i]===0){ if(q[i]<0) return false; continue; }
+    const r=q[i]/p[i];
+    if(p[i]<0){ if(r>t1) return false; if(r>t0) t0=r; }
+    else { if(r<t0) return false; if(r<t1) t1=r; }
+  }
+  return true;
+}
+function losClear(x1,y1,x2,y2){
+  for(const o of obstacles()) if(segRect(x1,y1,x2,y2,o)) return false;
+  return true;
+}
+
+/* AI：追击、侧移拉扯与危险回避切换；移动/开火/碰撞仍走共用逻辑 */
+function botInput(p){
+  const L=LEVELS[G.pve-1]||LEVELS[0];
+  const t=aiClock;                         // 游戏时间：暂停时 AI 的节奏也停下来
+  let tgt=null, best=1e9;
+  for(const q of players){
+    if(q===p||!q.alive) continue;
+    if(G.pve&&p.bot&&q.bot) continue; // PvE 小队协同：AI 只把玩家当目标
+    const d=Math.hypot(q.x-p.x,q.y-p.y);
+    const w=q.bot?d*1.7:d;              // 先追真人，都死光了才互相打
+    if(w<best){ best=w; tgt=q; }
+  }
+  if(!tgt){ p.input.x=0; p.input.y=0; p.input.fire=false; return; }
+  /* 打提前量：冲的是目标「将要在的位置」，才撞得实、也才咬得住 */
+  const dx=tgt.x+tgt.vx*0.18-p.x, dy=tgt.y+tgt.vy*0.18-p.y;
+  const dist=Math.hypot(dx,dy)||1;
+  const ux=dx/dist, uy=dy/dist;
+  /* 只躲「真会打中我」的那一发：按相对速度算最近距离，够近了才让一点点 */
+  let hit=null, ht=1e9;
+  for(const b of bullets){
+    const bx=b.x-p.x, by=b.y-p.y;
+    const rvx=b.vx-p.vx, rvy=b.vy-p.vy;
+    const vv=rvx*rvx+rvy*rvy;
+    if(vv<1) continue;
+    const tc=-(bx*rvx+by*rvy)/vv;                // 最近点的时刻，比「离我多远」准得多
+    if(tc<0||tc>0.45) continue;                  // 已经过去了 / 还早着，不用理
+    if(Math.hypot(bx+rvx*tc,by+rvy*tc)>p.r+b.r+6) continue;
+    if(tc<ht){ ht=tc; hit=b; }
+  }
+  if(p.boss){
+    if(p.charge.state==='roam') p.facing=Math.atan2(dy,dx);
+    else if(p.charge.state==='windup') p.facing=p.charge.aim;
+    if(p.charge.state!=='roam') return;     // 蓄力、冲撞、僵直都不再追踪玩家
+  }else{
+    p.facing=Math.atan2(dy,dx);             // 机头瞄准目标，允许边拉扯边射击
+  }
+
+  const myHp=p.hp/(p.maxHp||HP_MAX), theirHp=tgt.hp/(tgt.maxHp||HP_MAX);
+  const pressured=myHp<0.4||myHp<theirHp-BOT_HEALTH_GAP;
+  const near=pressured?BOT_KITE_DISADVANTAGED:BOT_KITE_NEAR;
+  const far=near+120;
+  let mode='chase';
+  if(hit){
+    mode='evade';
+    const side=(ux*(-hit.vy)-uy*(-hit.vx))>=0?1:-1;
+    p._evadeX=-uy*side; p._evadeY=ux*side;
+    p._evadeUntil=aiClock+Math.max(BOT_EVADE_MIN,ht+0.12);
+  }else if(p._tactic==='evade'&&aiClock<(p._evadeUntil||0)){
+    mode='evade';
+  }else if((p._tactic==='kite'&&dist<far)||dist<near){
+    mode='kite';
+  }else if(dist<far){
+    mode='strafe';
+  }
+  p._tactic=mode;
+
+  const side=p._orbit||1;
+  const tx=-uy*side, ty=ux*side;
+  const sw=Math.sin(t*1.6+p.slot*2.1)*L.weave;
+  let mx, my;
+  if(mode==='evade'){
+    mx=p._evadeX||tx; my=p._evadeY||ty;
+  }else if(mode==='kite'){
+    mx=-ux*0.78+tx*0.63; my=-uy*0.78+ty*0.63;
+  }else if(mode==='strafe'){
+    mx=ux*0.14+tx*0.99; my=uy*0.14+ty*0.99;
+  }else{
+    mx=ux-uy*sw; my=uy+ux*sw;
+  }
+  /* 绕障：正前方有障碍就沿切线偏一点。判据要看「它是不是真的在路径上」（沿路投影近 + 横向偏移小），
+     只看最近点的距离会把旁边擦身而过的障碍也算进来。
+     往哪边绕按目标方向定，别用含摆动的移动方向 —— 那样摆动一翻符号就换边，机器人会抵着墙左右抖。 */
+  const ix=mx/(Math.hypot(mx,my)||1), iy=my/(Math.hypot(mx,my)||1);
+  for(const o of obstacles()){
+    const cx=Math.max(o.x,Math.min(p.x,o.x+o.w)), cy=Math.max(o.y,Math.min(p.y,o.y+o.h));
+    const ox=cx-p.x, oy=cy-p.y;
+    const proj=ox*ix+oy*iy, lat=Math.abs(ox*(-iy)+oy*ix);
+    if(proj<=0||proj>92||lat>p.r+26) continue;
+    const s=(ux*(-oy)-uy*(-ox))>=0?1:-1;
+    const od=Math.hypot(ox,oy)||1;
+    mx+=-oy/od*s*1.5; my+=ox/od*s*1.5;
+  }
+  /* 卡住兜底：切线避让在有些夹角下会自我抵消，实测会贴死在石头边上一动不动。
+     所以盯着位移，超过 0.6 秒没挪窝就按固定一侧硬绕 0.5 秒。 */
+  if(p._t==null){ p._t=aiClock; p._sx=p.x; p._sy=p.y; p._stuck=0; p._push=0; }
+  const el=aiClock-p._t;
+  if(el>0.2){
+    if(Math.hypot(p.x-p._sx,p.y-p._sy)<4) p._stuck+=el; else p._stuck=0;
+    p._t=aiClock; p._sx=p.x; p._sy=p.y;
+  }
+  if(p._stuck>0.6){ p._push=0.5; p._stuck=0; }
+  if(p._push>0){
+    p._push-=frameDt;
+    const s=(p.slot%2)?1:-1;      // 固定一侧，来回换边就永远绕不出去
+    mx=-uy*s; my=ux*s;
+    p.input.x=mx; p.input.y=my;
+    p.input.fire=false;
+    return;
+  }
+  const ml=Math.hypot(mx,my)||1;
+  const slow=mode==='evade'?1:(dist<40?0.4:1);
+  p.input.x=mx/ml*slow; p.input.y=my/ml*slow;
+  /* 机头就是移动方向（鱼除外），所以对准了才开火 */
+  let da=Math.atan2(dy,dx)-p.facing;
+  while(da>Math.PI) da-=Math.PI*2;
+  while(da<-Math.PI) da+=Math.PI*2;
+  /* 看得见才开火：中间隔着障碍物就是在往石头上打 */
+  p.input.fire=Math.abs(da)<L.aim&&dist<560&&losClear(p.x,p.y,tgt.x,tgt.y);
+}
+
+/* 大肥鱼：游走 → (冲撞 | 八向激光) → 僵直。两个技能轮着放，计时一律走游戏内时间 */
+function bossBrain(p,dt){
+  const c=p.charge;
+  c.t-=dt;
+  if(c.state==='roam'){
+    if(c.t<=0){
+      const laser=(c.next==='laser');      // 技能交替，不随机 —— 玩家能记住节奏
+      c.next=laser?'dash':'laser';
+      if(laser){ c.state='laserWindup'; c.t=BOSS_LASER_WINDUP; c.laserAim=bossAim(p); }
+      else{ c.state='windup'; c.t=CHARGE_WINDUP; c.aim=p.facing; }
+    }
+    return;
+  }
+  if(c.state==='windup'){
+    p.input.x=0; p.input.y=0; p.input.fire=false;   // 定住瞄人，这段蓄力本身就是预警
+    if(c.t<=0){
+      pushOutObstacles(p);                          // 起手就先保证不卡在石头里
+      c.state='dash'; c.hit={}; c.dist=CHARGE_DASH;
+      c.dx=Math.cos(p.facing); c.dy=Math.sin(p.facing);
+      sfx('boss');
+    }
+    return;
+  }
+  if(c.state==='laserWindup'){
+    p.input.x=0; p.input.y=0; p.input.fire=false;   // 定住蓄力，八条虚线就是预警
+    if(c.t<=0){ c.state='laserFire'; c.t=BOSS_LASER_FIRE; c.hit={}; sfx('boss'); }
+    return;
+  }
+  if(c.state==='laserFire'){
+    p.input.x=0; p.input.y=0; p.input.fire=false;
+    if(c.t<=0){ c.state='rest'; c.t=CHARGE_REST; }
+    return;
+  }
+  if(c.state==='rest'){
+    p.input.x=0; p.input.y=0; p.input.fire=false;   // 收招僵直，别连着放
+    if(c.t<=0){ c.state='roam'; c.t=rand(CHARGE_GAP[0],CHARGE_GAP[1]); }
+  }
+}
+
+/* 离得最近的那个人，八向激光就从对着他的角度起算 */
+function bossAim(p){
+  let t=null,best=1e9;
+  for(const q of players){
+    if(q===p||!q.alive) continue;
+    const d=Math.hypot(q.x-p.x,q.y-p.y);
+    if(d<best){ best=d; t=q; }
+  }
+  return t?Math.atan2(t.y-p.y,t.x-p.x):p.facing;
+}
+
+/* 八向激光：开火期间每帧沿八条射线判定，每条对同一目标只结算一次 */
+function bossLaser(p,dt){
+  const c=p.charge;
+  if(c.state!=='laserFire') return false;
+  for(let i=0;i<BOSS_RAYS;i++){
+    const line=laserEnd(p,c.laserAim+i*Math.PI*2/BOSS_RAYS);
+    for(const q of players){
+      if(q===p||!q.alive||c.hit[i+':'+q.slot]) continue;
+      const along=(q.x-p.x)*line.dx+(q.y-p.y)*line.dy;
+      const across=Math.abs((q.x-p.x)*line.dy-(q.y-p.y)*line.dx);
+      if(along>0&&along<line.d&&across<q.r+9){
+        c.hit[i+':'+q.slot]=1;
+        damage(q,BOSS_LASER_DMG);
+        q.vx+=line.dx*90; q.vy+=line.dy*90;   // 轻微推开，别像冲撞那样顶飞
+      }
+    }
+  }
+  return true;
+}
+
+/* 八向激光的画法：蓄力虚线、开火实线 */
+function drawBossLaser(p){
+  const c=p.charge, warm=(c.state==='laserWindup');
+  ctx.save();
+  ctx.strokeStyle=pal.ink;
+  ctx.lineCap='round';
+  ctx.globalAlpha=warm?(0.22+0.5*(1-c.t/BOSS_LASER_WINDUP)):0.9;
+  ctx.lineWidth=warm?2:5;
+  if(warm) ctx.setLineDash([7,6]);
+  ctx.beginPath();
+  for(let i=0;i<BOSS_RAYS;i++){
+    const line=laserEnd(p,c.laserAim+i*Math.PI*2/BOSS_RAYS);
+    ctx.moveTo(p.x,p.y); ctx.lineTo(line.x,line.y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+/* 冲刺：按小步往前推（穿墙，不走 collideObstacles），沿路撞到的每个目标各吃一次 */
+function bossDash(p,dt){
+  const c=p.charge;
+  if(c.state!=='dash') return false;
+  let left=CHARGE_SPEED*dt;
+  while(left>0&&c.dist>0){
+    const st=Math.min(left,12);
+    left-=st; c.dist-=st;
+    p.x+=c.dx*st; p.y+=c.dy*st;
+    for(const q of players){
+      if(q===p||!q.alive||c.hit[q.slot]) continue;
+      if(Math.hypot(q.x-p.x,q.y-p.y)<p.r+q.r){
+        c.hit[q.slot]=1;                      // 同一次冲刺里只结算一次
+        damage(q,CHARGE_DMG);
+        q.vx+=c.dx*300; q.vy+=c.dy*300;       // 顶飞出去
+      }
+    }
+    if(p.x<p.r||p.x>W-p.r||p.y<p.r||p.y>H-p.r) break;   // 撞到场边就收
+  }
+  const out=p.x<p.r||p.x>W-p.r||p.y<p.r||p.y>H-p.r;
+  if(c.dist<=0||out) endDash(p);
+  return true;
+}
+
+/* 把飞机从障碍物里推出来（走最近的一条边）。冲撞的起点终点都要过这一道，绝不允许卡墙 */
+function pushOutObstacles(p){
+  p.x=clamp(p.x,p.r,W-p.r); p.y=clamp(p.y,p.r,H-p.r);
+  for(let k=0;k<4;k++){
+    let moved=false;
+    for(const o of obstacles()){
+      const cx=clamp(p.x,o.x,o.x+o.w), cy=clamp(p.y,o.y,o.y+o.h);
+      const dx=p.x-cx, dy=p.y-cy, d=Math.hypot(dx,dy);
+      if(d>=p.r) continue;
+      moved=true;
+      if(d>1e-6){ p.x=cx+dx/d*p.r; p.y=cy+dy/d*p.r; }
+      else{
+        const l=p.x-o.x, r=o.x+o.w-p.x, u=p.y-o.y, dn=o.y+o.h-p.y;
+        const m=Math.min(l,r,u,dn);
+        if(m===l) p.x=o.x-p.r; else if(m===r) p.x=o.x+o.w+p.r;
+        else if(m===u) p.y=o.y-p.r; else p.y=o.y+o.h+p.r;
+      }
+    }
+    if(!moved) break;
+  }
+  p.x=clamp(p.x,p.r,W-p.r); p.y=clamp(p.y,p.r,H-p.r);
+}
+
+function endDash(p){
+  const c=p.charge;
+  pushOutObstacles(p);
+  p.vx=0; p.vy=0;
+  c.state='rest'; c.t=CHARGE_REST;
+  G.shake=Math.max(G.shake,11);
+  burst(p.x,p.y,18,220,2.6);
+}
+
+/* 输入分发：AI 走 botInput，本地玩家照旧读键盘。联机时没有 bot，不受影响 */
+G.sampleInput=p=>{ if(p.bot) botInput(p); else readKeyboard(p); };
+
+function startMatch(){
+  G.round=1;
+  G.pve=0; G.botCount=0;
+  G.pveResult=null;
+  G.slots=[0,1];
+  resetPlayers();
+  startRound();
+}
+
+function startRound(){
+  const wins=players.map(p=>p.wins);   // 分数跨回合保留，只重置机体和场面
+  resetPlayers();
+  players.forEach((p,i)=>{ p.wins=wins[i]||0; });
+  bullets.length=0; particles.length=0; powerups.length=0; mines.length=0;
+  powerTimer=POWER_INTERVAL;
+  if(!NET.on) spawnPowerupWave();
+  G.state='countdown'; G.timer=1.8; G.shake=0;
+  buildHud(); renderVeil();
+}
+
+let actx=null;
+function sfx(type){
+  if(G.mute) return;
+  try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const t=actx.currentTime;
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    if(type==='fire'){
+      o.type='square'; o.frequency.setValueAtTime(720,t);
+      o.frequency.exponentialRampToValueAtTime(240,t+0.06);
+      g.gain.setValueAtTime(0.028,t); g.gain.exponentialRampToValueAtTime(0.0006,t+0.07);
+      o.start(t); o.stop(t+0.08);
+    }else if(type==='hit'){
+      o.type='triangle'; o.frequency.setValueAtTime(200,t);
+      o.frequency.exponentialRampToValueAtTime(80,t+0.10);
+      g.gain.setValueAtTime(0.05,t); g.gain.exponentialRampToValueAtTime(0.0008,t+0.12);
+      o.start(t); o.stop(t+0.13);
+    }else if(type==='die'){
+      o.type='sawtooth'; o.frequency.setValueAtTime(320,t);
+      o.frequency.exponentialRampToValueAtTime(40,t+0.55);
+      g.gain.setValueAtTime(0.07,t); g.gain.exponentialRampToValueAtTime(0.0008,t+0.6);
+      o.start(t); o.stop(t+0.62);
+    }else if(type==='pick'){
+      o.type='sine'; o.frequency.setValueAtTime(520,t);
+      o.frequency.exponentialRampToValueAtTime(1180,t+0.12);
+      g.gain.setValueAtTime(0.05,t); g.gain.exponentialRampToValueAtTime(0.0008,t+0.16);
+      o.start(t); o.stop(t+0.17);
+    }else if(type==='boss'){
+      /* 圆润的「啾」：正弦一路滑上去再滑回来，不像 fire 那样方波硬削 */
+      o.type='sine';
+      o.frequency.setValueAtTime(300,t);
+      o.frequency.exponentialRampToValueAtTime(1320,t+0.07);
+      o.frequency.exponentialRampToValueAtTime(430,t+0.26);
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.055,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0006,t+0.30);
+      o.start(t); o.stop(t+0.32);
+    }else if(type==='tick'){
+      o.type='square'; o.frequency.setValueAtTime(880,t);
+      g.gain.setValueAtTime(0.03,t); g.gain.exponentialRampToValueAtTime(0.0006,t+0.09);
+      o.start(t); o.stop(t+0.1);
+    }
+  }catch(e){}
+}
+
+const BLOCK=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Slash','Enter','Numpad0','KeyW','KeyA','KeyS','KeyD','KeyP'];
+
+window.addEventListener('keydown',e=>{
+  if(BLOCK.indexOf(e.code)>=0) e.preventDefault();
+  held.add(e.code);
+  if(e.repeat) return;
+  press(e.code);
+});
+window.addEventListener('keyup',e=>{ held.delete(e.code); });
+window.addEventListener('blur',()=>{ held.clear(); });
+
+function press(code){
+  if(code==='KeyM'){ toggleMute(); return; }
+  if(code==='KeyP'||code==='Escape'){ togglePause(); return; }
+  if(G.state==='playing'&&G.pve&&players[0]){
+  }
+  if(G.state==='menu'){
+    if(code==='Space'||code==='Enter') startMatch();
+    return;
+  }
+  if(G.state==='matchover'){
+    if(code==='Space'||code==='Enter'||code==='KeyR') startMatch();
+    return;
+  }
+  if(G.state==='playing'&&code==='KeyR') startMatch();
+}
+
+function togglePause(){
+  if(G.state==='playing'||G.state==='countdown'){ G.state='paused'; renderVeil(); }
+  else if(G.state==='paused'){ G.state='playing'; renderVeil(); }
+}
+
+function toggleMute(){
+  G.mute=!G.mute;
+  $('#btnMute').innerHTML=G.mute?ICON_MUTE:ICON_SOUND;
+}
+
+function readKeyboard(p){
+  const k=p.keys, i=p.input;
+  if(!k){ i.x=0; i.y=0; i.fire=false; return; }
+  i.x=(held.has(k.right)?1:0)-(held.has(k.left)?1:0);
+  i.y=(held.has(k.down)?1:0)-(held.has(k.up)?1:0);
+  i.fire=k.fire.some(c=>held.has(c));
+}
+
+function addBullet(p){
+  const a=p.facing;
+  const sp=BSPEED*(p.rapid>0?1.08:1);
+  const off=p.boss?p.r+4:17;                      // 枪口按体型往前挪
+  bullets.push({
+    x:p.x+Math.cos(a)*off, y:p.y+Math.sin(a)*off,
+    vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+    owner:p.slot, r:p.boss?BOSS_BR:3.2, life:2.6, dmg:p.boss?BOSS_DMG:DMG
+  });
+  /* 联机时把自己开的火报上去，别人在本地用同样的参数复现这一发 */
+  if(NET.on&&p.slot===NET.slot&&NET.out.length<24) NET.out.push({x:p.x,y:p.y,ang:a});
+}
+
+function deployMine(p){
+  if(!p||!p.alive||NET.on) return false;
+  mines.push({x:p.x,y:p.y,owner:p.slot,life:24,r:84,damage:MINE_DAMAGE});
+  return true; // 地雷无可见图形，只有踩中才会被发现
+}
+function laserEnd(p,aim){
+  const dx=Math.cos(aim),dy=Math.sin(aim);
+  let end=Infinity;
+  if(dx>1e-6) end=Math.min(end,(W-p.x)/dx); else if(dx< -1e-6) end=Math.min(end,(0-p.x)/dx);
+  if(dy>1e-6) end=Math.min(end,(H-p.y)/dy); else if(dy< -1e-6) end=Math.min(end,(0-p.y)/dy);
+  return {x:p.x+dx*end,y:p.y+dy*end,dx:dx,dy:dy,d:end};
+}
+function fireLaser(p,aim){
+  if(!p||!p.alive||NET.on) return false;
+  const a=aim==null?p.facing:aim, line=laserEnd(p,a),dx=line.dx,dy=line.dy,end=line.d;
+  particles.push({laser:true,x:p.x,y:p.y,x2:line.x,y2:line.y,life:.16,max:.16,size:14});
+  for(const q of players){
+    if(q===p||!q.alive) continue;
+    const along=(q.x-p.x)*dx+(q.y-p.y)*dy;
+    const across=Math.abs((q.x-p.x)*dy-(q.y-p.y)*dx);
+    if(along>0&&along<end&&across<q.r+9) damage(q,LASER_DAMAGE);
+  }
+  return true;
+}
+/* 追踪子弹：出膛后自己往最近的敌人拐弯。转速有限 + 只追 1.6 秒，所以甩得掉 */
+function fireHoming(p){
+  if(!p||!p.alive||NET.on) return false;
+  const a=p.facing, sp=BSPEED*.92;
+  bullets.push({
+    x:p.x+Math.cos(a)*17, y:p.y+Math.sin(a)*17,
+    vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+    owner:p.slot, r:HOMING_R, life:3.2, dmg:DMG, homing:HOMING_TIME
+  });
+  burst(p.x+Math.cos(a)*17,p.y+Math.sin(a)*17,4,60,1.4);
+  return true;
+}
+function applyPowerup(p,u){
+  if(u.type==='rapid') p.rapid=RAPID_T;
+  else if(u.type==='heal') p.hp=Math.min(p.maxHp||HP_MAX,p.hp+HEAL);
+  else if(u.type==='mine'){ p.mineCount=Math.min(3,p.mineCount+3); p.weapon='mine'; }
+  else if(u.type==='laser'){ p.laserCount=Math.min(3,p.laserCount+3); p.weapon='laser'; }
+  else if(u.type==='homing'){ p.homingCount=Math.min(3,p.homingCount+3); p.weapon='homing'; }
+}
+
+function chooseWeapon(p){
+  if(p.weapon&&p[p.weapon+'Count']>0) return p.weapon;
+  p.weapon=['mine','laser','homing'].find(w=>p[w+'Count']>0)||null;
+  return p.weapon;
+}
+function firePrimary(p){
+  const w=chooseWeapon(p);
+  if(!w) return false;
+  if(p.specialCd>0) return true;
+  p[w+'Count']--;
+  p.specialCd=.58;
+  if(w==='mine') deployMine(p);
+  else if(w==='laser'){ p.laserWindup=LASER_WINDUP; p.laserAim=p.facing; }
+  else if(w==='homing') fireHoming(p);
+  chooseWeapon(p);
+  sfx('pick');
+  return true;
+}
+
+function burst(x,y,n,speed,size){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, s=rand(speed*0.25,speed);
+    particles.push({
+      x:x, y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s,
+      life:rand(0.25,0.65), max:0.65, size:rand(size*0.5,size)
+    });
+  }
+}
+
+function spawnPowerup(){
+  let x=0, y=0, ok=false;
+  for(let i=0;i<40&&!ok;i++){   // 随机撒点，压到障碍或贴着飞机就重撒
+    x=rand(70,W-70); y=rand(70,H-70);
+    ok=true;
+    for(const o of obstacles()){
+      if(x>o.x-32&&x<o.x+o.w+32&&y>o.y-32&&y<o.y+o.h+32){ ok=false; break; }
+    }
+    if(ok){
+      for(const p of players){
+        if(Math.hypot(p.x-x,p.y-y)<150){ ok=false; break; }
+      }
+    }
+    if(ok&&powerups.some(u=>Math.hypot(u.x-x,u.y-y)<52)) ok=false;
+  }
+  if(!ok) return;
+  const type=POWER_TYPES[Math.floor(Math.random()*POWER_TYPES.length)];
+  powerups.push({x:x,y:y,type:type,life:20,t:0});
+  return true;
+}
+function spawnPowerupWave(){
+  const count=1+Math.floor(Math.random()*2);
+  let made=0, tries=0;
+  while(made<count&&powerups.length<POWER_ACTIVE_MAX&&tries++<count*3)
+    if(spawnPowerup()) made++;
+}
+
+function collideObstacles(p,axis){
+  for(const o of obstacles()){
+    const cx=clamp(p.x,o.x,o.x+o.w), cy=clamp(p.y,o.y,o.y+o.h);
+    const dx=p.x-cx, dy=p.y-cy;
+    if(dx*dx+dy*dy<p.r*p.r){
+      if(axis==='x'){
+        const dir=p.vx!==0?Math.sign(p.vx):Math.sign(p.x-(o.x+o.w/2))||1;
+        p.x=dir>0?o.x-p.r:o.x+o.w+p.r;
+        p.vx=0;
+      }else{
+        const dir=p.vy!==0?Math.sign(p.vy):Math.sign(p.y-(o.y+o.h/2))||1;
+        p.y=dir>0?o.y-p.r:o.y+o.h+p.r;
+        p.vy=0;
+      }
+    }
+  }
+}
+
+function movePlane(p,dt){
+  let ax=p.input.x, ay=p.input.y;
+  const speedMul=p.speedMul||1;
+  if(ax||ay){
+    const l=Math.hypot(ax,ay);
+    ax/=l; ay/=l;
+    if(!p.bot) p.facing=Math.atan2(ay,ax);    // AI 机头瞄准目标，可边侧移边射击
+  }
+  p.vx+=ax*ACC*speedMul*dt; p.vy+=ay*ACC*speedMul*dt;
+  const d=Math.min(1,DAMP*dt);
+  p.vx-=p.vx*d; p.vy-=p.vy*d;
+  const sp=Math.hypot(p.vx,p.vy), vmax=VMAX*speedMul;
+  if(sp>vmax){ p.vx*=vmax/sp; p.vy*=vmax/sp; }
+
+  p.x+=p.vx*dt; collideObstacles(p,'x');
+  p.y+=p.vy*dt; collideObstacles(p,'y');
+
+  if(p.x<p.r){ p.x=p.r; p.vx=Math.abs(p.vx)*0.3; }
+  if(p.x>W-p.r){ p.x=W-p.r; p.vx=-Math.abs(p.vx)*0.3; }
+  if(p.y<p.r){ p.y=p.r; p.vy=Math.abs(p.vy)*0.3; }
+  if(p.y>H-p.r){ p.y=H-p.r; p.vy=-Math.abs(p.vy)*0.3; }
+}
+
+function tryFire(p,dt){
+  p.cd-=dt;
+  p.specialCd=Math.max(0,(p.specialCd||0)-dt);
+  if(p.laserWindup>0){
+    p.laserWindup=Math.max(0,p.laserWindup-dt);
+    if(p.laserWindup===0&&p.alive) fireLaser(p,p.laserAim);
+    return;
+  }
+  if(p.rapid>0) p.rapid-=dt;
+  if(p.flash>0) p.flash-=dt;
+  if(p.input.fire&&firePrimary(p)) return;
+  if(p.input.fire&&p.cd<=0){
+    p.cd=((p.rapid>0)?CD_RAPID:CD_NORM)*(p.cdMul||1);
+    addBullet(p);
+    sfx(p.boss?'boss':'fire');
+    p.vx-=Math.cos(p.facing)*22;   // 后坐力，让对射带一点点位移
+    p.vy-=Math.sin(p.facing)*22;
+  }
+}
+
+function damage(p,amount){
+  p.hp-=amount;
+  p.flash=0.1;
+  G.shake=Math.max(G.shake,5);
+  if(p.hp<=0){
+    p.hp=0; p.alive=false;
+    burst(p.x,p.y,46,380,3.4);
+    G.shake=16;
+    sfx('die');
+  }else{
+    sfx('hit');
+  }
+}
+
+function separatePlanes(){
+  for(let i=0;i<players.length;i++){
+    for(let j=i+1;j<players.length;j++){
+      const a=players[i], b=players[j];
+      if(!a.alive||!b.alive) continue;
+      const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy), min=a.r+b.r;
+      if(d>0&&d<min){
+        const nx=dx/d, ny=dy/d, push=(min-d)/2;
+        a.x-=nx*push; a.y-=ny*push;
+        b.x+=nx*push; b.y+=ny*push;
+        a.vx-=nx*90; a.vy-=ny*90;
+        b.vx+=nx*90; b.vy+=ny*90;
+      }
+    }
+  }
+}
+
+function stepBullets(dt){
+  for(let i=bullets.length-1;i>=0;i--){
+    const b=bullets[i];
+    /* 追踪弹：每帧往最近的敌人转一点，转速有限、超时就直线飞出去 */
+    if(b.homing>0){
+      b.homing-=dt;
+      let tgt=null,best=1e9;
+      for(const q of players){
+        if(!q.alive||q.slot===b.owner) continue;
+        const d=Math.hypot(q.x-b.x,q.y-b.y);
+        if(d<best){ best=d; tgt=q; }
+      }
+      if(tgt){
+        const cur=Math.atan2(b.vy,b.vx), want=Math.atan2(tgt.y-b.y,tgt.x-b.x);
+        let da=want-cur;
+        while(da>Math.PI) da-=Math.PI*2;
+        while(da<-Math.PI) da+=Math.PI*2;
+        const mx=HOMING_TURN*dt;
+        const na=cur+Math.max(-mx,Math.min(mx,da)), sp=Math.hypot(b.vx,b.vy);
+        b.vx=Math.cos(na)*sp; b.vy=Math.sin(na)*sp;
+      }
+    }
+    b.x+=b.vx*dt; b.y+=b.vy*dt; b.life-=dt;
+    let dead=b.life<=0||b.x<-20||b.x>W+20||b.y<-20||b.y>H+20;
+
+    if(!dead){
+      for(const o of obstacles()){
+        if(b.x>o.x&&b.x<o.x+o.w&&b.y>o.y&&b.y<o.y+o.h){
+          burst(b.x,b.y,5,90,1.8); dead=true; break;
+        }
+      }
+    }
+    if(!dead){
+      for(const p of players){
+        if(!p.alive||p.slot===b.owner) continue;
+        if(Math.hypot(p.x-b.x,p.y-b.y)<p.r+b.r){
+          burst(b.x,b.y,8,150,2.2);
+          damage(p,b.dmg||DMG);   // 伤害写在子弹上：BOSS 的弹是双倍
+          dead=true; break;
+        }
+      }
+    }
+    if(dead) bullets.splice(i,1);
+  }
+}
+
+function stepPowerups(dt){
+  if(NET.on){
+    /* 联机时道具由服务端发牌，这里不再本地生成，只负责「自己碰到就吃 + 上报」。
+       以前各端自己随机生成，两边看到的位置和类型根本对不上。 */
+    const me=players.find(p=>p.slot===NET.slot);
+    for(let i=powerups.length-1;i>=0;i--){
+      const u=powerups[i];
+      u.t+=dt; if(u.life>0) u.life-=dt;
+      if(!me||!me.alive) continue;
+      if(Math.hypot(me.x-u.x,me.y-u.y)<me.r+15){
+        applyPowerup(me,u);
+        burst(u.x,u.y,14,200,2.2);
+        sfx('pick');
+        NET.took=u.id;
+        powerups.splice(i,1);
+      }
+    }
+    return;
+  }
+  for(let i=powerups.length-1;i>=0;i--){
+    const u=powerups[i];
+    u.life-=dt; u.t+=dt;
+    if(u.life<=0){ powerups.splice(i,1); continue; }
+  }
+  powerTimer-=dt;
+  if(powerTimer<=0){ spawnPowerupWave(); powerTimer=POWER_INTERVAL; }
+  for(let i=powerups.length-1;i>=0;i--){
+    const u=powerups[i];
+    for(const p of players){
+      if(!p.alive||(G.pve&&p.bot)) continue; // AI 不拾取道具
+      if(Math.hypot(p.x-u.x,p.y-u.y)<p.r+15){
+        applyPowerup(p,u);
+        burst(u.x,u.y,14,200,2.2);
+        sfx('pick');
+        powerups.splice(i,1);
+        break;
+      }
+    }
+  }
+}
+
+function stepMines(dt){
+  for(let i=mines.length-1;i>=0;i--){
+    const m=mines[i]; m.life-=dt;
+    if(m.life<=0){ mines.splice(i,1); continue; }
+    const trigger=players.some(p=>p.alive&&p.slot!==m.owner&&Math.hypot(p.x-m.x,p.y-m.y)<m.r);
+    if(!trigger) continue;
+    for(const p of players) if(p.alive&&p.slot!==m.owner&&Math.hypot(p.x-m.x,p.y-m.y)<m.r)
+      damage(p,m.damage*(1-Math.hypot(p.x-m.x,p.y-m.y)/m.r*.35));
+    burst(m.x,m.y,24,240,3); mines.splice(i,1);
+  }
+}
+
+function update(dt){
+  frameDt=dt;
+  if(G.state==='playing') aiClock+=dt;     // 菜单、倒计时和暂停不推进 AI 时间
+  if(G.shake>0) G.shake=Math.max(0,G.shake-dt*46);
+
+  // 粒子在任何状态都推进，倒计时和暂停时画面不僵死
+  for(let i=particles.length-1;i>=0;i--){
+    const q=particles[i];
+    if(!q.laser){ q.x+=q.vx*dt; q.y+=q.vy*dt; q.vx*=(1-3*dt); q.vy*=(1-3*dt); }
+    q.life-=dt;
+    if(q.life<=0) particles.splice(i,1);
+  }
+
+  if(NET.on) netInterp();   // 远端飞机按插值推进，不受本机状态影响
+
+  if(G.state==='countdown'){
+    const before=Math.ceil(G.timer/0.6);   // 1.8 秒拆成 3-2-1
+    G.timer-=dt;
+    const after=Math.ceil(G.timer/0.6);
+    if(after!==before){
+      if(after>=1&&after<=3) sfx('tick');
+      renderVeil();
+    }
+    if(G.timer<=0){ G.state='playing'; renderVeil(); }
+    return;
+  }
+
+  if(G.state==='roundover'){
+    G.timer-=dt;
+    if(G.timer<=0){
+      if(players.some(p=>p.wins>=MAX_WINS)){ G.state='matchover'; renderVeil(); }
+      else { G.round++; startRound(); }
+    }
+    return;
+  }
+
+  if(G.state!=='playing') return;
+
+  for(const p of players){
+    if(!p.alive||p.remote) continue;   // remote 的机体由网络状态直接写 x/y/facing
+    if(p.boss){ bossBrain(p,dt); bossLaser(p,dt); }   // 状态机 + 八向激光判定
+    G.sampleInput(p);
+    if(p.boss&&bossDash(p,dt)) continue;   // 冲撞期间自己推位置，穿墙
+    movePlane(p,dt);
+    tryFire(p,dt);
+  }
+
+  separatePlanes();
+  stepBullets(dt);
+  stepMines(dt);
+
+  if(G.pve&&!NET.on){
+    const human=players.find(p=>p.slot===0), enemies=players.filter(p=>p.bot);
+    if(!human||!human.alive){ finishPve(false); return; }
+    if(enemies.length&&enemies.every(p=>!p.alive)){ finishPve(true); return; }
+  }
+
+  /* 胜负与开新局交给服务端判定，本地在联机时不自己算（否则两边会各判各的） */
+  const dead=players.filter(p=>!p.alive);
+  if(!NET.on&&!G.pve&&dead.length){
+    if(dead.length===players.length){
+      for(const p of players) p.wins++;
+      G.prevMsg='同时被击落 · 各得 1 分';
+    }else{
+      const w=players.filter(p=>p.alive)[0];
+      w.wins++;
+      G.prevMsg='P'+w.id+' 得分';
+    }
+    G.state='roundover'; G.timer=1.7;
+    renderVeil();
+    return;
+  }
+
+  stepPowerups(dt);
+}
+
+function finishPve(won){
+  const human=players.find(p=>p.slot===0), enemies=players.filter(p=>p.bot);
+  if(won){ if(human) human.wins=Math.max(1,human.wins); G.pveResult='win'; }
+  else G.pveResult='loss';
+  G.state='matchover'; renderVeil();
+}
+
+const PAL={
+  light:{bg:'#f3f2f7',ink:'#191a2c',mut:'#6a6c84',line:'#dcdae8',fill:'#ebe9f3'},
+  dark :{bg:'#070912',ink:'#ece9f5',mut:'#8f91ad',line:'#20253d',fill:'#121629'}
+};
+let pal=PAL.light;
+
+/* 画布拿不到 CSS 变量，换主题时读一次计算值，缺什么就用兜底色 */
+function readPalette(t){
+  const fb=PAL[t]||PAL.light;
+  let cs=null;
+  try{ cs=getComputedStyle(document.documentElement); }catch(e){}
+  if(!cs||!cs.getPropertyValue) return fb;
+  const pick=(n,d)=>{ const v=cs.getPropertyValue(n); return (v&&v.trim())||d; };
+  return {
+    bg:pick('--bg',fb.bg), ink:pick('--ink',fb.ink), mut:pick('--mut',fb.mut),
+    line:pick('--line',fb.line), fill:pick('--bg2',fb.fill)
+  };
+}
+
+const SVG='<svg viewBox="0 0 24 24">';
+const ICON_SUN=SVG+'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>';
+const ICON_MOON=SVG+'<path d="M20.6 14.3A8.6 8.6 0 1 1 9.7 3.4a6.7 6.7 0 0 0 10.9 10.9z"/></svg>';
+const ICON_PAUSE=SVG+'<path d="M9 5v14M15 5v14"/></svg>';
+const ICON_PLAY=SVG+'<path d="M7 4.5 19 12 7 19.5z"/></svg>';
+const ICON_SOUND=SVG+'<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.4 9.4a3.6 3.6 0 0 1 0 5.2"/></svg>';
+const ICON_MUTE=SVG+'<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.6 10.2l4 3.6M19.6 10.2l-4 3.6"/></svg>';
+
+function applyTheme(t,save){
+  document.documentElement.setAttribute('data-theme',t);
+  pal=readPalette(t);
+  $('#btnTheme').innerHTML=t==='dark'?ICON_SUN:ICON_MOON;
+  if(save){ try{ sessionStorage.setItem('site_theme',t); }catch(e){} }
+}
+
+function drawGrid(){
+  ctx.save();
+  ctx.strokeStyle=pal.line;
+  ctx.lineWidth=1;
+  ctx.setLineDash([6,10]);
+  ctx.beginPath(); ctx.moveTo(W/2,14); ctx.lineTo(W/2,H-14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(14,H/2); ctx.lineTo(W-14,H/2); ctx.stroke();
+  ctx.setLineDash([]);
+  const m=16, L=22;
+  ctx.beginPath();
+  ctx.moveTo(m,m+L); ctx.lineTo(m,m); ctx.lineTo(m+L,m);
+  ctx.moveTo(W-m-L,m); ctx.lineTo(W-m,m); ctx.lineTo(W-m,m+L);
+  ctx.moveTo(W-m,H-m-L); ctx.lineTo(W-m,H-m); ctx.lineTo(W-m-L,H-m);
+  ctx.moveTo(m+L,H-m); ctx.lineTo(m,H-m); ctx.lineTo(m,H-m-L);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawObstacles(){
+  for(const o of obstacles()){
+    ctx.fillStyle=pal.fill;
+    ctx.fillRect(o.x,o.y,o.w,o.h);
+    ctx.strokeStyle=pal.ink;
+    ctx.lineWidth=2;
+    ctx.strokeRect(o.x+1,o.y+1,o.w-2,o.h-2);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(o.x+1,o.y+1,o.w-2,o.h-2); ctx.clip();
+    ctx.strokeStyle=pal.line; ctx.lineWidth=1;
+    for(let k=-o.h;k<o.w;k+=10){
+      ctx.beginPath();
+      ctx.moveTo(o.x+k,o.y+o.h); ctx.lineTo(o.x+k+o.h,o.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawPowerups(){
+  for(const u of powerups){
+    const pulse=1+Math.sin(u.t*7)*0.09;
+    const fade=u.life<3?(0.35+0.65*Math.abs(Math.sin(u.life*7))):1;
+    ctx.save();
+    ctx.globalAlpha=fade;
+    ctx.translate(u.x,u.y); ctx.scale(pulse,pulse);
+    ctx.strokeStyle=pal.ink; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(0,0,14,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,19,-0.5,0.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,19,Math.PI-0.5,Math.PI+0.5); ctx.stroke();
+    ctx.fillStyle=pal.ink;
+    if(u.type==='mine'){
+      ctx.beginPath(); ctx.moveTo(0,-7); ctx.lineTo(7,6); ctx.lineTo(-7,6); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,2,2,0,Math.PI*2); ctx.fill();
+    }else if(u.type==='laser'){
+      ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-8,5); ctx.lineTo(8,-5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(3,-5); ctx.lineTo(8,-5); ctx.lineTo(8,0); ctx.stroke();
+    }else if(u.type==='homing'){
+      ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.arc(4,-4,4,0,Math.PI*2); ctx.stroke();            // 目标
+      ctx.beginPath(); ctx.moveTo(-9,8); ctx.quadraticCurveTo(-8,-2,4,-4); ctx.stroke();   // 拐弯的弹道
+      ctx.beginPath(); ctx.moveTo(4,-4); ctx.lineTo(-1,-6); ctx.moveTo(4,-4); ctx.lineTo(0,-0.5); ctx.stroke();
+    }else if(u.type==='rapid'){
+      for(let i=0;i<3;i++) ctx.fillRect(-6+i*5,-4,2.6,8);
+      ctx.beginPath();
+      ctx.moveTo(-4,-1); ctx.lineTo(5,-1); ctx.lineTo(1,-6); ctx.closePath(); ctx.fill();
+    }else{
+      ctx.fillRect(-2,-7,4,14);
+      ctx.fillRect(-7,-2,14,4);
+    }
+    ctx.restore();
+  }
+}
+
+function drawBullets(){
+  for(const b of bullets){
+    ctx.save();
+    ctx.translate(b.x,b.y); ctx.rotate(Math.atan2(b.vy,b.vx));
+    ctx.strokeStyle=pal.mut; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(-13,0); ctx.lineTo(-3,0); ctx.stroke();
+    if(b.homing>0){   // 追踪弹加个虚线环：它自己会拐弯，得让人一眼看出来
+      ctx.strokeStyle=pal.ink; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.arc(0,0,b.r+4,0,Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // 槽位奇偶决定实心/空心，纯黑白下也能分清是谁的弹
+    if(b.owner%2===0){
+      ctx.fillStyle=pal.ink;
+      ctx.beginPath(); ctx.arc(0,0,b.r,0,Math.PI*2); ctx.fill();
+    }else{
+      ctx.fillStyle=pal.bg;
+      ctx.beginPath(); ctx.arc(0,0,b.r,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle=pal.ink; ctx.lineWidth=1.8; ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawParticles(){
+  for(const q of particles){
+    const a=clamp(q.life/q.max,0,1);
+    if(q.laser){
+      ctx.globalAlpha=a; ctx.strokeStyle=pal.ink; ctx.lineWidth=q.size*a;
+      ctx.beginPath(); ctx.moveTo(q.x,q.y); ctx.lineTo(q.x2,q.y2); ctx.stroke(); continue;
+    }
+    ctx.globalAlpha=a;
+    ctx.fillStyle=a>0.55?pal.ink:pal.mut;
+    const s=q.size*(0.5+a*0.8);
+    ctx.fillRect(q.x-s/2,q.y-s/2,s,s);
+  }
+  ctx.globalAlpha=1;
+}
+
+/* 鱼形几何（局部坐标，+x 朝前）：身长 2.2r、体高 1.32r，尾鳍拖在身后，眼睛靠前 */
+function fishShape(r){
+  return {
+    rx:r*1.1, ry:r*0.66,
+    tail:[-r*0.9,-r*0.12, -r*1.55,-r*0.66, -r*1.3,0, -r*1.55,r*0.66, -r*0.9,r*0.12],
+    fin:[-r*0.05,-r*0.6, r*0.3,-r*1.0, r*0.55,-r*0.55],
+    eye:{x:r*0.62, y:-r*0.2, r:r*0.16},
+    pupil:r*0.07, gill:r*0.34
+  };
+}
+
+/* 蓄力预警：一条虚线把冲刺路径画到场地边，玩家有 0.3 秒让开 */
+function drawChargePath(p){
+  const dx=Math.cos(p.facing), dy=Math.sin(p.facing);
+  let d=CHARGE_DASH;
+  if(Math.abs(dx)>1e-6) d=Math.min(d,(dx>0?W-p.r-p.x:p.r-p.x)/dx);
+  if(Math.abs(dy)>1e-6) d=Math.min(d,(dy>0?H-p.r-p.y:p.r-p.y)/dy);
+  if(!(d>0)) return;
+  ctx.save();
+  ctx.strokeStyle=pal.mut; ctx.lineWidth=2; ctx.setLineDash([12,9]);
+  ctx.beginPath();
+  ctx.moveTo(p.x+dx*p.r,p.y+dy*p.r); ctx.lineTo(p.x+dx*d,p.y+dy*d); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.translate(p.x+dx*d,p.y+dy*d); ctx.rotate(p.facing);
+  ctx.beginPath(); ctx.moveTo(16,0); ctx.lineTo(-2,-10); ctx.lineTo(-2,10); ctx.closePath();
+  ctx.strokeStyle=pal.ink; ctx.stroke();
+  ctx.restore();
+}
+
+function drawFish(p){
+  const g=fishShape(p.r), now=performance.now();
+  const wind=p.charge&&p.charge.state==='windup';
+  const ink=wind&&Math.sin(now/60)>0;      // 蓄力时整体一黑一白地闪
+  ctx.save();
+  ctx.translate(p.x,p.y);
+  ctx.rotate(p.facing);                    // 鱼头朝 +x，不用像飞机那样再转 90°
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  if(wind) ctx.scale(1+0.12*Math.sin(now/45),1);   // 一伸一缩，像憋劲
+  ctx.lineWidth=2.6; ctx.strokeStyle=pal.ink;
+  ctx.fillStyle=ink?pal.ink:pal.bg;
+  ctx.beginPath();                          // 尾鳍
+  ctx.moveTo(g.tail[0],g.tail[1]);
+  for(let i=2;i<g.tail.length;i+=2) ctx.lineTo(g.tail[i],g.tail[i+1]);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath();                          // 背鳍
+  ctx.moveTo(g.fin[0],g.fin[1]); ctx.lineTo(g.fin[2],g.fin[3]); ctx.lineTo(g.fin[4],g.fin[5]);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath();                          // 鱼身
+  ctx.ellipse(0,0,g.rx,g.ry,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath();                          // 鳃
+  ctx.ellipse(g.gill*0.35,0,g.gill*0.5,g.ry*0.72,0,-1.1,1.1); ctx.stroke();
+  ctx.beginPath();                          // 嘴
+  ctx.arc(g.rx*0.68,0,g.rx*0.26,-0.7,0.7); ctx.stroke();
+  ctx.beginPath();                          // 眼睛：小圈 + 点
+  ctx.arc(g.eye.x,g.eye.y,g.eye.r,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(g.eye.x+g.pupil*0.4,g.eye.y,g.pupil,0,Math.PI*2);
+  ctx.fillStyle=ink?pal.bg:pal.ink; ctx.fill();
+  if(p.rapid>0){
+    ctx.save(); ctx.rotate(now/240);
+    ctx.strokeStyle=pal.mut; ctx.lineWidth=1.5; ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.arc(0,0,p.r+10,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawPlane(p){
+  if(!p.alive) return;
+  if(p.boss){
+    if(p.charge&&p.charge.state==='windup') drawChargePath(p);
+    if(p.charge&&(p.charge.state==='laserWindup'||p.charge.state==='laserFire')) drawBossLaser(p);
+    drawFish(p);
+    return;
+  }
+  if(p.laserWindup>0){
+    const line=laserEnd(p,p.laserAim);
+    ctx.save();
+    ctx.globalAlpha=0.35+0.45*(1-p.laserWindup/LASER_WINDUP);
+    ctx.strokeStyle=pal.ink; ctx.lineWidth=2.5; ctx.setLineDash([7,6]);
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(line.x,line.y); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(p.x,p.y);
+
+  if(p.rapid>0){
+    ctx.save();
+    ctx.rotate(performance.now()/240);
+    ctx.strokeStyle=pal.mut; ctx.lineWidth=1.5;
+    ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.arc(0,0,22,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  ctx.rotate(p.facing+Math.PI/2);   // 机身三角画的是机头朝上
+  ctx.beginPath();
+  ctx.moveTo(0,-17);
+  ctx.lineTo(11,10);
+  ctx.lineTo(0,4);
+  ctx.lineTo(-11,10);
+  ctx.closePath();
+
+  const solid=p.slot%2===0;
+  if(p.flash>0){
+    ctx.fillStyle=pal.bg; ctx.fill();
+    ctx.strokeStyle=pal.ink; ctx.lineWidth=2.6; ctx.stroke();
+  }else if(solid){
+    ctx.fillStyle=pal.ink; ctx.fill();
+    ctx.strokeStyle=pal.bg; ctx.lineWidth=1; ctx.stroke();
+  }else{
+    ctx.fillStyle=pal.bg; ctx.fill();
+    ctx.strokeStyle=pal.ink; ctx.lineWidth=2.4; ctx.stroke();
+  }
+
+  ctx.beginPath(); ctx.arc(0,-2,2.4,0,Math.PI*2);
+  if(solid){ ctx.fillStyle=pal.bg; ctx.fill(); }
+  else { ctx.strokeStyle=pal.ink; ctx.lineWidth=1.6; ctx.stroke(); }
+  ctx.restore();
+}
+
+function draw(){
+  const dpr=cv.width/W;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle=pal.bg;
+  ctx.fillRect(0,0,W,H);
+
+  ctx.save();
+  if(G.shake>0.2) ctx.translate((Math.random()-0.5)*G.shake,(Math.random()-0.5)*G.shake);
+  drawGrid();
+  drawObstacles();
+  drawPowerups();
+  drawBullets();
+  drawParticles();
+  for(const p of players) drawPlane(p);
+  ctx.restore();
+}
+
+function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(W*dpr);
+  cv.height=Math.round(H*dpr);
+  /* 量出顶栏真实高度给 CSS 用：触屏那副 P2 按键要贴在它下面，别把返回和标题盖住 */
+  const hd=document.querySelector('header');
+  if(hd&&hd.offsetHeight) document.documentElement.style.setProperty('--hdr',hd.offsetHeight+'px');
+}
+
+const el={
+  hud:$('#hud'), veil:$('#veil'), round:$('#round'),
+  btnPause:$('#btnPause'), btnMute:$('#btnMute'),
+  hp:{}, bar:{}, pip:{}
+};
+
+function buildHud(){
+  el.hud.innerHTML=players.map(p=>{
+    const pips=new Array(MAX_WINS).fill('<u></u>').join('');
+    return '<div class="row"><b>P'+p.id+'</b><span class="nm" id="nm'+p.slot+'"></span>'+
+      '<span class="bar" id="bar'+p.slot+'"><i id="hp'+p.slot+'"></i></span>'+
+      '<span class="pips" id="pip'+p.slot+'">'+pips+'</span></div>';
+  }).join('');
+  el.hp={}; el.bar={}; el.pip={}; el.nm={};
+  for(const p of players){
+    el.hp[p.slot]=document.getElementById('hp'+p.slot);
+    el.bar[p.slot]=document.getElementById('bar'+p.slot);
+    el.pip[p.slot]=document.getElementById('pip'+p.slot);
+    el.nm[p.slot]=document.getElementById('nm'+p.slot);
+  }
+  buildPads();   // 座位变了（联机进人/退人、开新局）触屏按键也要跟着重建
+}
+
+function updateHud(){
+  for(const p of players){
+    const hp=el.hp[p.slot], bar=el.bar[p.slot], pip=el.pip[p.slot];
+    if(!hp) continue;
+    hp.style.width=(p.hp/(p.maxHp||HP_MAX)*100)+'%';
+    /* 名字来自服务端（建/加入房间时填的），联机时用它区分谁是谁 */
+    const nm=el.nm[p.slot];
+    if(nm){ const t=p.name||''; if(nm.textContent!==t) nm.textContent=t; }
+    const cls='bar'+(p.hp<=(p.maxHp||HP_MAX)*0.3?' low':'');
+    if(bar.className!==cls) bar.className=cls;
+    const us=pip.children;
+    for(let i=0;i<us.length;i++){
+      const c=i<p.wins?'on':'';
+      if(us[i].className!==c) us[i].className=c;
+    }
+  }
+  const me=G.pve?players.find(p=>p.slot===0):null;
+  const weaponName={mine:'地雷',laser:'激光',homing:'追踪'};
+  const gear=me?' · '+(weaponName[me.weapon]||'普通射击')+' ×'+(me.weapon?me[me.weapon+'Count']:0):'';
+  const txt=G.pve?('第 '+G.pve+' 关 · 击落所有 AI'+gear):('第 '+G.round+' 回合 · 先得 '+MAX_WINS+' 分'+gear);
+  if(el.round.textContent!==txt) el.round.textContent=txt;
+  const icon=(G.state==='playing'||G.state==='countdown')?ICON_PAUSE:ICON_PLAY;
+  if(el.btnPause&&el.btnPause.innerHTML!==icon) el.btnPause.innerHTML=icon;
+}
+
+function renderVeil(){
+  const v=el.veil;
+  const show=(cls,html)=>{ v.className=cls; v.innerHTML=html; };
+
+  if(G.state==='menu'){
+    const controls=TOUCH
+      ? '触屏摇杆移动 · 开火按钮射击'
+      : 'P1 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>空格</kbd> · '+
+        'P2 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd><kbd>/</kbd>';
+    show('veil',
+      '<h2>黑白空战</h2>'+
+      '<div class="sub">'+controls+'</div>'+ 
+      '<button class="btn" id="btnGo">同屏双人</button>'+
+      '<select class="map-pick" id="mapSelect" aria-label="选择地图">'+MAP_NAMES.map((n,i)=>'<option value="'+i+'"'+(i===G.map?' selected':'')+'>'+n+'</option>').join('')+'</select>'+ 
+      '<div class="sub">特殊道具会替代普攻键释放，每种最多 3 次；耗尽后恢复普通射击</div>'+ 
+      '<div class="lvrow"><span class="lvlab">闯关</span>'+
+      '<button class="btn ghost lv" data-lv="1">1</button>'+
+      '<button class="btn ghost lv" data-lv="2">2</button>'+
+      '<button class="btn ghost lv" data-lv="3">3</button>'+
+      '<button class="btn ghost lv" data-lv="4">BOSS</button></div>');
+    return;
+  }
+  if(G.state==='countdown'){
+    show('veil clear','<div class="big">'+clamp(Math.ceil(G.timer/0.6),1,3)+'</div>');
+    return;
+  }
+  if(G.state==='paused'){
+    show('veil','<h2>已暂停</h2><button class="btn" id="btnGo">继续</button>');
+    return;
+  }
+  if(G.state==='roundover'){
+    show('veil clear','<div class="big">'+(G.prevMsg||'')+'</div>');
+    return;
+  }
+  if(G.state==='matchover'){
+    const sorted=players.slice().sort((a,b)=>b.wins-a.wins);
+    /* 联机以服务端宣布的赢家为准；本地才按胜场数自己排 */
+    const top=(NET.on&&G.winner!=null)?players.find(p=>p.slot===G.winner):sorted[0];
+    const tie=!top||(!NET.on&&sorted[1]&&sorted[1].wins===top.wins);
+    /* 闯关只关心「我赢没赢」，不报是哪个 AI 赢的 */
+    const head=G.pve
+      ? ('第 '+G.pve+' 关 '+(G.pveResult? (G.pveResult==='win'?'通过':'失败') : (top&&!top.bot?'通过':'失败')))
+      : (tie?'平局':('P'+top.id+(top.name?' · '+top.name:'')+' 获胜'));
+    show('veil',
+      '<h2>'+head+'</h2>'+
+      '<div class="sub">'+players.map(p=>p.wins).join(' : ')+'</div>'+
+      '<button class="btn" id="btnGo">再来一局</button>');
+    return;
+  }
+  show('veil hide','');
+}
+
+el.veil.addEventListener('click',e=>{
+  const b=(e.target&&e.target.closest)?e.target.closest('#btnGo,.lv'):null;
+  if(!b) return;
+  if(G.state==='paused'){ G.state='playing'; renderVeil(); }
+  /* 联机时不能自己重开：胜场在服务端，得请它清空，否则两边各开各的会彻底对不上 */
+  else if(NET.on&&G.state==='matchover'){ NET.restart=true; }
+  else if(b.getAttribute&&b.getAttribute('data-lv')) startPve(Number(b.getAttribute('data-lv')),G.map);
+  else if(G.pve) startPve(G.pve,G.map);        // 闯关里「再来一局」＝重打这一关
+  else startMatch();
+});
+el.veil.addEventListener('change',e=>{
+  if(e.target&&e.target.id==='mapSelect') G.map=clamp(Math.round(Number(e.target.value)||0),0,MAPS.length-1);
+});
+
+$('#btnPause').addEventListener('click',togglePause);
+$('#btnMute').addEventListener('click',toggleMute);
+$('#btnTheme').addEventListener('click',()=>{
+  applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
+});
+
+/* ---------- 触屏按键（手机 / 平板）----------
+   按钮直接往 held 里塞键码，键盘那套读取逻辑一行不用改；
+   每个座位用它自己的键位表，所以本地双人时上面那副方向盘也能用。 */
+const TOUCH=(()=>{ try{ return ('ontouchstart' in window)||navigator.maxTouchPoints>0; }catch(e){ return false; } })();
+if(TOUCH) document.documentElement.classList.add('touch');
+
+let padSig='';
+const STICK_DEAD=0.22;   // 死区（相对半径）：手指微抖不该判出方向
+
+/* 摇杆偏移 → 该按哪几个键，八向（每 45° 一个扇区）。
+   按手指的绝对方向算，所以两端映射一致 —— 不像四个方向键那样还得镜像一次：
+   方向键之所以要镜像，是因为按钮的「位置」被转过去了，键码得跟着位置走。 */
+function stickKeys(k,dx,dy,r){
+  if(Math.hypot(dx,dy)<r*STICK_DEAD) return [];
+  const DIRS=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+  const v=DIRS[((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8];
+  const out=[];
+  if(v[0]>0) out.push(k.right); else if(v[0]<0) out.push(k.left);
+  if(v[1]>0) out.push(k.down); else if(v[1]<0) out.push(k.up);
+  return out;
+}
+
+function buildPads(){
+  const box=$('#pads');
+  if(!box||!TOUCH) return;
+  const locals=players.filter(p=>!p.remote&&!p.bot);
+  /* 只有「同一台设备上两个真人」才分上下半屏。联机对手和 AI 都不出按键：
+     bot 的 remote 是 false，只按 remote 判会给每架 AI 也做一副（PvE 里就冒出 P2 的按键）。 */
+  const local2p=locals.length>1;
+  /* 只给本机能操控的飞机做摇杆。座位没变就直接返回：
+     否则每帧重建会把监听和「按住的键」状态一起清掉 */
+  const sig=locals.map(p=>p.slot+(local2p?'L':'S')).join(',');
+  if(sig===padSig&&box.innerHTML) return;
+  padSig=sig;
+  box.innerHTML=locals.map(p=>
+    '<div class="pad '+(local2p&&p.slot===1?'top':'bottom')+'" data-slot="'+p.slot+'">'+
+      '<div class="stick"><i></i></div>'+
+      /* 火键没有方向，不用镜像；键位用这架飞机真正在听的那套 */
+      '<button class="pk fire" data-code="'+(p.keys||KIT[0]).fire[0]+'">开火</button>'+
+    '</div>').join('');
+  bindPads();
+}
+
+/* 每个座位当前由摇杆按住的键，做差量用，避免每帧反复 add/delete */
+const padKeys={};
+function padApply(slot,keys){
+  const prev=padKeys[slot]||[];
+  for(const c of prev) if(keys.indexOf(c)<0) held.delete(c);
+  for(const c of keys) if(prev.indexOf(c)<0) held.add(c);
+  padKeys[slot]=keys;
+}
+
+function bindPads(){
+  Array.prototype.forEach.call(document.querySelectorAll('#pads .pad'),pad=>{
+    const slot=Number(pad.getAttribute('data-slot'));
+    const p=players.find(q=>q.slot===slot);
+    if(!p) return;
+    const k=p.keys||KIT[0];
+    const st=pad.querySelector('.stick'), knob=st.querySelector('i');
+    const move=e=>{
+      const r=st.getBoundingClientRect(), R=r.width/2;
+      const dx=e.clientX-(r.left+R), dy=e.clientY-(r.top+R);
+      const d=Math.hypot(dx,dy)||1, cl=Math.min(d,R);
+      knob.style.transform='translate('+(dx/d*cl).toFixed(1)+'px,'+(dy/d*cl).toFixed(1)+'px)';
+      padApply(slot,stickKeys(k,dx,dy,R));
+    };
+    st.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      move(e);                                   // 先让「按下」生效
+      /* 再尝试捕获指针（手指滑出摇杆也能继续跟）。捕获可能抛异常，
+         不能让「按下」被它带崩 —— 这正是真机上摇杆推了不动的原因之一 */
+      try{ if(st.setPointerCapture) st.setPointerCapture(e.pointerId); }catch(err){}
+      if(navigator.vibrate){ try{ navigator.vibrate(6); }catch(err){} }
+    });
+    st.addEventListener('pointermove',e=>{
+      try{ if(e.buttons||(st.hasPointerCapture&&st.hasPointerCapture(e.pointerId))) move(e); }catch(err){ move(e); }
+    });
+    const end=e=>{
+      try{
+        if(st.releasePointerCapture&&st.hasPointerCapture&&st.hasPointerCapture(e.pointerId))
+          st.releasePointerCapture(e.pointerId);
+      }catch(err){}
+      knob.style.transform='';
+      padApply(slot,[]);
+    };
+    st.addEventListener('pointerup',end);
+    st.addEventListener('pointercancel',end);
+    st.addEventListener('contextmenu',e=>e.preventDefault());
+
+    const fb=pad.querySelector('.pk.fire');
+    if(fb) fb.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      padDown[e.pointerId]=fb;
+      held.add(fb.getAttribute('data-code'));
+      fb.classList.add('on');
+      if(navigator.vibrate){ try{ navigator.vibrate(6); }catch(err){} }
+    });
+  });
+}
+
+/* 触屏上 pointer 会被隐式捕获到按下的那颗按钮，手指滑出去 pointerleave 不一定触发，
+   方向键就会卡住不放。所以按 pointerId 记账，并在 window 上兜底松开。监听只挂一次。 */
+const padDown={};
+function padRelease(id){
+  const b=padDown[id];
+  if(!b) return;
+  held.delete(b.getAttribute('data-code'));
+  b.classList.remove('on');
+  delete padDown[id];
+}
+window.addEventListener('pointerup',e=>padRelease(e.pointerId));
+window.addEventListener('pointercancel',e=>padRelease(e.pointerId));
+
+let last=performance.now();
+function loop(t){
+  let dt=(t-last)/1000;
+  last=t;
+  if(dt>0.05) dt=0.05;   // 卡顿保护，标签页切回来不会瞬移
+  update(dt);
+  draw();
+  updateHud();
+  requestAnimationFrame(loop);
+}
+
+applyTheme((()=>{ try{ return sessionStorage.getItem('site_theme')==='light'?'light':'dark'; }catch(e){ return 'dark'; } })());
+$('#btnMute').innerHTML=ICON_SOUND;
+resize();
+window.addEventListener('resize',resize);
+resetPlayers();
+buildHud();
+renderVeil();
+updateHud();
+requestAnimationFrame(loop);
+
+/* ---------- 联机 ----------
+ * 走普通 POST 轮询（约 15 次/秒）：站点前面有 IIS + ARR 反代，长连接容易被缓冲或需要额外配置。
+ * 自己的飞机本地算（手感不受网络影响），别人的飞机用服务器状态直接写坐标。
+ * 子弹不进网络：只报「谁在哪儿开了一发」，各端用相同参数在本地各自模拟。 */
+const NET={on:false,code:'',name:'',slot:-1,since:0,round:1,ping:0,out:[],timer:null,err:'',roster:'',buf:{},over:null,restart:false,took:null};
+const NET_GAP=45;          // 约 22 次/秒
+const NET_HIDDEN_GAP=300;  // 切到后台时的保活间隔
+const NET_EXTRAP=90;       // 采样断档时最多按最后速度外推这么久
+
+/* 回看窗口随延迟自适应：网快就少回看（更跟手），网抖就多回看（更平滑） */
+function netDelay(){
+  const d=60+NET.ping*2.5;
+  return d<90?90:(d>220?220:d);
+}
+
+function netSample(slot,x,y,ang){
+  const b=NET.buf[slot]||(NET.buf[slot]=[]);
+  const last=b[b.length-1];
+  if(last&&last.x===x&&last.y===y&&last.ang===ang){
+    last.t=performance.now();   // 位置没变就只把时间戳往后推：
+    return;                     // 既不白占缓冲，也不会被下面误判成「断档」而外推跑偏
+  }
+  b.push({t:performance.now(),x:x,y:y,ang:ang});
+  if(b.length>24) b.splice(0,b.length-24);
+}
+
+function netInterp(){
+  const now=performance.now()-netDelay();
+  for(const p of players){
+    if(!p.remote) continue;
+    const b=NET.buf[p.slot];
+    if(!b||!b.length) continue;
+    while(b.length>2&&b[1].t<now) b.shift();
+    if(b.length<2){ p.x=b[0].x; p.y=b[0].y; p.facing=b[0].ang; continue; }
+    const a=b[0], c=b[1];
+    const span=c.t-a.t;
+    let k=span>0?(now-a.t)/span:1;
+    if(k>1){
+      /* 对方这一会儿没发帧：按最后一段速度往外推一小段，
+         否则飞机在原地冻住、等下一帧到了再猛跳过去 —— 那正是肉眼看到的「一卡一卡」 */
+      const over=Math.min(now-c.t,NET_EXTRAP);
+      if(span>0&&over>0){
+        p.x=c.x+(c.x-a.x)/span*over;
+        p.y=c.y+(c.y-a.y)/span*over;
+        p.facing=c.ang;
+        continue;
+      }
+      k=1;
+    }
+    if(k<0) k=0;
+    p.x=a.x+(c.x-a.x)*k;
+    p.y=a.y+(c.y-a.y)*k;
+    /* 角度走最短弧，否则从 π 转到 -π 会绕一整圈 */
+    let d=c.ang-a.ang;
+    while(d>Math.PI) d-=Math.PI*2;
+    while(d<-Math.PI) d+=Math.PI*2;
+    p.facing=a.ang+d*k;
+  }
+}
+
+function netBar(){
+  const e=$('#net'); if(!e) return;
+  /* 先看错误：断线时已经不在联机状态了，但原因必须留在屏幕上 */
+  if(NET.err){ e.textContent=NET.err; return; }
+  e.textContent=NET.on?('房间 '+NET.code+' · '+players.length+' 人 · '+NET.ping+'ms'):'';
+}
+
+function netStop(msg){
+  NET.on=false;
+  if(NET.timer){ clearTimeout(NET.timer); NET.timer=null; }
+  NET.err=msg||'已断开';
+  netBar();
+}
+
+function netApply(j){
+  NET.since=j.shotSeq;
+  for(const s of j.shots||[]) addBullet({x:s.x,y:s.y,facing:s.ang,rapid:0,slot:s.slot});
+
+  /* 人数或局数变了就重开一局；座位也要跟着换 */
+  const want=(j.players||[]).map(p=>p.slot).sort((a,b)=>a-b).join(',');
+  if(j.slot!==NET.slot||want!==NET.roster||j.round!==NET.round){
+    NET.slot=j.slot; NET.roster=want; NET.round=j.round;
+    G.round=j.round;
+    G.slots=want?want.split(',').map(Number):[j.slot];
+    NET.buf={};
+    startRound();
+    const mine=players.find(p=>p.slot===NET.slot);
+    if(mine) mine.keys=KIT[0];   // 联机时自己的飞机固定用 WASD
+  }
+
+  /* 道具整份以服务端为准：两端看到的才会是同一个位置、同一个类型。
+     必须放在「重开一局」之后 —— startRound() 会清空 powerups，放前面会被当场抹掉。 */
+  if(j.powerups){
+    const ids={};
+    for(const u of j.powerups){
+      ids[u.id]=1;
+      const has=powerups.find(q=>q.id===u.id);
+      if(has){ has.x=u.x; has.y=u.y; has.life=u.life; }
+      else powerups.push({id:u.id,x:u.x,y:u.y,type:u.type,life:u.life,t:0});
+    }
+    for(let i=powerups.length-1;i>=0;i--) if(!ids[powerups[i].id]) powerups.splice(i,1);
+  }
+
+  for(const sp of j.players||[]){
+    const p=players.find(q=>q.slot===sp.slot);
+    if(!p) continue;
+    /* 自己的血量以本地为准：用服务端上一帧的旧值覆盖会把刚吃的伤害退回去 */
+    /* 胜场完全听服务端的。客户端自己用 max 保底的话，「再来一局」的清零就永远生效不了
+       （服务端那边本来就只升不降，防作弊不需要客户端再兜一层） */
+    if(sp.slot===NET.slot){ p.remote=false; p.name=sp.name; p.wins=Number(sp.wins)||0; continue; }
+    p.remote=true; p.name=sp.name;
+    netSample(sp.slot,sp.x,sp.y,sp.ang);       // 位置进插值缓冲，不当场瞬移
+    p.hp=sp.hp; p.wins=sp.wins; p.alive=!sp.dead;
+  }
+  /* 服务端宣布有人赢下整场：弹获胜画面，等谁点「再来一局」 */
+  NET.over=(j.over==null)?null:j.over;
+  if(NET.over!=null&&G.state!=='matchover'){ G.winner=NET.over; G.state='matchover'; renderVeil(); }
+  buildPads();   // remote 标记定下来之后再定按键：否则会给对手的飞机也做一副死按键
+}
+
+async function netTick(){
+  if(!NET.on) return;
+  /* 切到后台别按 22 次/秒发请求，但仍要保活 —— 服务端 12 秒没收到帧就会把人请出房间 */
+  if(document.hidden){ NET.timer=setTimeout(netTick,NET_HIDDEN_GAP); return; }
+  const me=players.find(p=>p.slot===NET.slot);
+  const body={code:NET.code,slot:NET.slot,name:NET.name,since:NET.since,shots:NET.out};
+  NET.out=[];
+  if(NET.restart){ body.restart=true; NET.restart=false; }
+  if(NET.took!=null){ body.took=NET.took; NET.took=null; }
+  if(me){
+    body.x=me.x; body.y=me.y; body.ang=me.facing;
+    body.hp=me.hp; body.dead=!me.alive; body.wins=me.wins;
+  }
+  const t0=performance.now();
+  try{
+    const r=await fetch('/api/duel/tick',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.status===404||r.status===409){
+      const j=await r.json().catch(()=>({}));
+      return netStop(j.error||'房间不可用');
+    }
+    if(!r.ok) return netStop('同步失败 '+r.status);
+    netApply(await r.json());
+    NET.ping=Math.round(performance.now()-t0);
+  }catch(e){ return netStop('连不上服务器'); }
+  netBar();
+  NET.timer=setTimeout(netTick,NET_GAP);
+}
+
+function netStart(code,name){
+  NET.on=true; NET.code=String(code||'').toUpperCase(); NET.err='';
+  NET.name=String(name||'').slice(0,16);
+  NET.slot=-1; NET.since=0; NET.round=1; NET.roster=''; NET.out=[];
+  startMatch();
+  netTick();
+}
+
+if(typeof globalThis!=='undefined') globalThis.__duel={
+  G:G, players:players, bullets:bullets, particles:particles, powerups:powerups, mines:mines, held:held,
+  update:update, draw:draw, resize:resize, startMatch:startMatch, startRound:startRound,
+  resetPlayers:resetPlayers, makePlane:makePlane, renderVeil:renderVeil, buildHud:buildHud,
+  updateHud:updateHud, readKeyboard:readKeyboard, applyTheme:applyTheme, readPalette:readPalette,
+  togglePause:togglePause, toggleMute:toggleMute, press:press, ctx:ctx, cv:cv,
+  addBullet:addBullet, damage:damage, burst:burst, separatePlanes:separatePlanes,
+  stepBullets:stepBullets, stepPowerups:stepPowerups, sfx:sfx,
+  NET:NET, netStart:netStart, netApply:netApply, netStop:netStop, netBar:netBar, netTick:netTick,
+  netSample:netSample, netInterp:netInterp, netDelay:netDelay,
+  TOUCH:TOUCH, buildPads:buildPads, padRelease:padRelease, padDown:padDown,
+  stickKeys:stickKeys, padApply:padApply, STICK_DEAD:STICK_DEAD,
+  LEVELS:LEVELS, MAPS:MAPS, MAP_NAMES:MAP_NAMES, POWER_TYPES:POWER_TYPES, POWER_INTERVAL:POWER_INTERVAL,
+  POWER_ACTIVE_MAX:POWER_ACTIVE_MAX, LASER_WINDUP:LASER_WINDUP, LASER_DAMAGE:LASER_DAMAGE, MINE_DAMAGE:MINE_DAMAGE,
+  spawnPowerup:spawnPowerup, spawnPowerupWave:spawnPowerupWave, laserEnd:laserEnd, obstacles:obstacles, startPve:startPve, botInput:botInput, losClear:losClear, segRect:segRect,
+  bossBrain:bossBrain, bossDash:bossDash, endDash:endDash,
+  bossLaser:bossLaser, bossAim:bossAim, drawBossLaser:drawBossLaser,
+  movePlane:movePlane, tryFire:tryFire, firePrimary:firePrimary, deployMine:deployMine, fireLaser:fireLaser, fireHoming:fireHoming, HOMING_TURN:HOMING_TURN, HOMING_TIME:HOMING_TIME, stepMines:stepMines,
+  pushOutObstacles:pushOutObstacles, fishShape:fishShape, drawFish:drawFish,
+  BOSS_HP:BOSS_HP, BOSS_R:BOSS_R, BOSS_DMG:BOSS_DMG, BOSS_BR:BOSS_BR,
+  BOSS_SPEED_MUL:BOSS_SPEED_MUL, BOT_KITE_NEAR:BOT_KITE_NEAR,
+  BOT_KITE_FAR:BOT_KITE_FAR, BOT_KITE_DISADVANTAGED:BOT_KITE_DISADVANTAGED,
+  getAiClock:()=>aiClock,
+  CHARGE_DMG:CHARGE_DMG, CHARGE_SPEED:CHARGE_SPEED, CHARGE_DASH:CHARGE_DASH,
+  CHARGE_WINDUP:CHARGE_WINDUP, CHARGE_REST:CHARGE_REST, CHARGE_FIRST:CHARGE_FIRST,
+  CHARGE_GAP:CHARGE_GAP,
+  BOSS_RAYS:BOSS_RAYS, BOSS_LASER_DMG:BOSS_LASER_DMG,
+  BOSS_LASER_WINDUP:BOSS_LASER_WINDUP, BOSS_LASER_FIRE:BOSS_LASER_FIRE,
+  W:W, H:H, SPAWN:SPAWN, OBSTACLES:MAPS[0], KIT:KIT, PAL:PAL,
+  HP_MAX:HP_MAX, DMG:DMG, HEAL:HEAL, MAX_WINS:MAX_WINS,
+  ACC:ACC, DAMP:DAMP, VMAX:VMAX, BSPEED:BSPEED,
+  CD_NORM:CD_NORM, CD_RAPID:CD_RAPID, RAPID_T:RAPID_T
+};
+
+/* 带 ?room= 打开就直接进房。必须放在 NET 声明之后：
+   这里是 const，写在前面会在求值时抛暂时性死区错误，整个脚本死掉（联机曾因此完全打不开）。 */
+(()=>{
+  const q=new URLSearchParams(location.search);
+  if(q.get('room')) netStart(q.get('room'),q.get('n')||'');
+  else if(q.get('pve')) startPve(Math.min(LEVELS.length,Math.max(1,Number(q.get('pve'))||1)),q.get('map'));
+})();
+</script>
+</body>
+</html>

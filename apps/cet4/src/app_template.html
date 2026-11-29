@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>背单词</title>
+<script>try{var t=sessionStorage.getItem('site_theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ecc97a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.6 3.4h10.8v17.2l-5.4-3.9-5.4 3.9z'/%3E%3Cpath d='M14.5 7.5a2.9 2.9 0 1 0 0 5.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/shared/fonts/fonts.css">
+<style>
+/* 配色「群星与诗行」：每次打开都是夜，这次浏览里切过「晨」（sessionStorage site_theme=light）才是浅色。和主站、/shared/tokens.css 一致 */
+:root,html[data-theme="dark"]{
+  --bg:#070912; --bg2:rgba(255,255,255,.05); --card:rgba(255,255,255,.04); --card-solid:#0e1222;
+  --ink:#ece9f5; --ink2:#b9b7cc; --mut:#7c7e99; --line:rgba(236,233,245,.1); --line2:rgba(236,233,245,.18);
+  --acc:#ecc97a; --acc-ink:#15120a; --acc2:#a99cff; --acc3:#7fd3d8; --acc-soft:rgba(236,201,122,.12);
+  --h1:rgba(169,156,255,.22); --h2:rgba(169,156,255,.45); --h3:rgba(169,156,255,.72); --h4:#ecc97a;
+  --sky:radial-gradient(1200px 700px at 78% -10%,rgba(91,72,200,.26),transparent 60%),
+        radial-gradient(900px 600px at 0% 0%,rgba(40,90,140,.2),transparent 60%),linear-gradient(180deg,#0a0d1c 0%,#070912 60%);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#f3f2f7; --bg2:#ebe9f3; --card:rgba(255,255,255,.8); --card-solid:#ffffff;
+  --ink:#191a2c; --ink2:#3f4159; --mut:#7a7c94; --line:rgba(25,26,44,.1); --line2:rgba(25,26,44,.18);
+  --acc:#191a2c; --acc-ink:#ffffff; --acc2:#5a4bd0; --acc3:#22848b; --acc-soft:rgba(90,75,208,.1);
+  --h1:rgba(90,75,208,.18); --h2:rgba(90,75,208,.4); --h3:rgba(90,75,208,.68); --h4:#5a4bd0;
+  --sky:radial-gradient(1100px 600px at 80% -10%,rgba(150,140,255,.2),transparent 60%),linear-gradient(180deg,#f6f5fb 0%,#f3f2f7 60%);
+  --shadow:0 1px 2px rgba(20,20,50,.05),0 10px 30px -16px rgba(20,20,50,.18);
+  color-scheme:light;
+}
+:root{
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Fraunces","Noto Serif SC","Songti SC",Georgia,serif;
+  --mono:"JetBrains Mono","Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --rad:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg); color:var(--ink); min-height:100vh; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.hide{display:none!important}
+.wrap{position:relative;max-width:100%;margin:0 auto;padding:0 16px calc(64px + env(safe-area-inset-bottom))}
+
+/* 线条图标：尺寸一律写在标签的 width/height 上，避免替换元素默认 300x150 撑破布局 */
+.ico{display:inline-block;flex-shrink:0;vertical-align:middle;fill:none;stroke:currentColor;
+  stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  padding:12px 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-ico{width:38px;height:38px;flex-shrink:0;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.brand>div{min-width:0}
+.brand h1{font-size:17px;font-weight:600;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{font-size:11.5px;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.user-chip{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:600;
+  background:var(--card);border:1px solid var(--line);color:var(--ink2);max-width:132px;
+  transition:border-color .18s ease,color .18s ease}
+.user-chip .ico{color:var(--mut)}
+.user-chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;border:1.5px solid var(--mut);background:transparent}
+.dot.on{background:var(--ink);border-color:var(--ink)}
+.dot.sync{background:transparent;border:2px solid var(--ink)}
+.dot.off{background:var(--line);border-color:var(--line)}
+.streak-pill{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:600;
+  background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+.streak-pill b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;font-family:inherit;
+  transition:background .18s ease,border-color .18s ease,color .18s ease}
+.icon-btn:active{background:var(--acc-soft)}
+
+/* ---------- login ---------- */
+.login-ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.l-card{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 26px;
+  text-align:center}
+.l-card .l-ico{width:56px;height:56px;border-radius:16px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);color:var(--ink)}
+.l-card h2{font-size:20px;font-weight:600;letter-spacing:.1em;margin-bottom:8px}
+.l-card .l-sub{font-size:12.5px;color:var(--mut);margin-bottom:20px}
+.l-card input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 15px;font-size:16px;font-family:inherit;
+  color:var(--ink);outline:none;text-align:center;margin-bottom:12px;background:var(--card);
+  transition:border-color .18s ease}
+.l-card input:focus{border-color:var(--ink)}
+.l-btns{display:flex;gap:10px}
+.l-btns .btn{flex:1;padding:12px 0;font-size:15px}
+.l-msg{min-height:18px;font-size:12.5px;font-weight:600;color:var(--ink);margin-top:10px}
+.l-tip{font-size:11.5px;color:var(--mut);margin-top:12px}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:14px 0 16px}
+.tabs button{flex:1;position:relative;border:none;background:none;padding:10px 0;font-size:14px;font-weight:600;color:var(--mut);
+  border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:.08em;
+  transition:background .18s ease,color .18s ease}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.badge{position:absolute;top:-6px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bg);color:var(--ink);
+  border:1px solid var(--ink);font-size:11px;font-weight:700;line-height:16px;font-style:normal}
+.badge:empty{display:none}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px;margin-bottom:14px}
+.card h3{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--ink2);letter-spacing:.12em}
+.muted{color:var(--mut)} .small{font-size:12.5px}
+.warn{font-size:12px;color:var(--ink2);border-left:2px solid var(--ink);padding-left:8px;margin-top:6px}
+.wrow p.warn{white-space:normal;overflow:visible}
+
+/* ---------- home ---------- */
+.ck-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.ck-row h2{font-size:17px;font-weight:600;letter-spacing:.06em}
+.ck-row p{font-size:12.5px;color:var(--mut);margin-top:2px}
+.checkin-btn{flex-shrink:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.18em;color:var(--bg);
+  padding:0 22px;min-height:44px;border-radius:10px;background:var(--ink);border:1px solid var(--ink);
+  transition:background .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease}
+.checkin-btn:active{opacity:.75}
+.checkin-btn.done{background:transparent;color:var(--mut);border-color:var(--line);cursor:default;letter-spacing:.06em}
+.heat{display:flex;gap:3px;justify-content:center;margin:4px auto 0;max-width:300px}
+.heat-col{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.heat i{display:block;width:100%;aspect-ratio:1/1;border-radius:4px;background:var(--bg2)}
+.heat i.h1{background:var(--h1)}.heat i.h2{background:var(--h2)}.heat i.h3{background:var(--h3)}.heat i.h4{background:var(--h4)}
+.heat i.hf{background:transparent;visibility:hidden}
+.heat i.today{outline:1.5px solid var(--ink);outline-offset:1px}
+/* 只打了卡没学词的日子：浅色描边环。
+   深浅已被学习强度占用，所以打卡改用形状区分，环色取中浅灰。 */
+.heat i.ck{box-shadow:inset 0 0 0 1.5px var(--h2)}
+.heat-legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:10px;font-size:11px;color:var(--mut);flex-wrap:wrap}
+.heat-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.heat-legend i.l0{background:var(--bg2)}
+.heat-legend i.l1{background:var(--h1)}.heat-legend i.l2{background:var(--h2)}
+.heat-legend i.l3{background:var(--h3)}.heat-legend i.l4{background:var(--h4)}
+.heat-legend i.lck{background:var(--bg2);box-shadow:inset 0 0 0 1.5px var(--h2)}
+.heat-legend .legend-ck{margin-left:10px;display:inline-flex;align-items:center;gap:4px}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.action{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border:1px solid var(--line);border-radius:var(--rad);
+  background:var(--card);color:var(--ink);cursor:pointer;font-family:inherit;text-align:left;
+  transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.action:active{transform:translateY(1px)}
+.action .a-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.action.learn .a-ico{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.action.rev .a-ico{border-color:var(--ink)}
+.action b{font-size:15px;font-weight:600;letter-spacing:.06em}
+.action i{font-style:normal;font-size:12.5px;color:var(--mut)}
+
+.overall{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.overall span{font-size:12.5px;font-weight:600;color:var(--ink);flex-shrink:0;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--ink);
+  transition:width .42s cubic-bezier(.4,0,.2,1)}
+.bar.big{height:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.grid4>div{background:var(--bg2);border-radius:10px;padding:11px 4px}
+.grid4 b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.grid4 span{font-size:11px;color:var(--mut);letter-spacing:.08em}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;
+  font-size:14.5px;font-weight:600;letter-spacing:.08em;color:var(--bg);padding:12px 20px;min-height:44px;border-radius:10px;
+  background:var(--acc);border:1px solid var(--acc);
+  transition:background .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.danger{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.btn.green{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{background:transparent;color:var(--mut);border-color:var(--line);cursor:default;transform:none}
+/* 表单控件（原先是行内彩色样式） */
+.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;
+  color:var(--ink);background:var(--card);outline:none;transition:border-color .18s ease}
+.field:focus{border-color:var(--ink)}
+.field::placeholder{color:var(--mut)}
+textarea.field{resize:vertical;line-height:1.65}
+
+/* ---------- session ---------- */
+.sess-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sess-head .bar{height:6px}
+.sess-head .muted{font-size:12.5px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.sess-title{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.1em;text-align:center;margin-bottom:10px}
+
+.fc{height:clamp(320px,56vh,420px);perspective:1500px;margin-bottom:16px}
+.fc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .42s cubic-bezier(.4,0,.2,1)}
+.fc.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);
+  border:1px solid var(--line);border-radius:20px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;overflow:auto;
+  transition:border-color .18s ease}
+.fc-back{transform:rotateY(180deg);justify-content:flex-start;padding-top:28px;cursor:default}
+.fc-tag{font-size:10.5px;font-weight:700;letter-spacing:.24em;color:var(--mut);border:1px solid var(--line);
+  border-radius:99px;padding:4px 12px;margin-bottom:18px}
+.fc-word{font-family:var(--serif);font-weight:600;font-size:clamp(30px,8.5vw,46px);letter-spacing:.01em;line-height:1.15;
+  word-break:break-word;overflow-wrap:anywhere}
+.fc-phon{font-family:var(--mono);color:var(--mut);font-size:14px;margin-top:8px}
+.fc-tip{position:absolute;bottom:18px;left:0;right:0;font-size:12px;color:var(--mut)}
+.speak{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--ink2);margin-top:18px;
+  transition:background .18s ease,border-color .18s ease,color .18s ease}
+.speak.mini{width:34px;height:34px;margin:0}
+.back-head{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.back-head .fc-word{font-size:24px}
+.back-head .fc-phon{margin-top:0;font-size:12.5px}
+.tr-list{width:100%;display:flex;flex-direction:column;gap:7px;align-items:flex-start;max-width:440px}
+.tr{display:flex;gap:8px;align-items:baseline;font-size:16px}
+.tr .pos{flex-shrink:0;font-size:11px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:2px 6px;
+  font-style:italic;text-transform:capitalize}
+.ex{width:100%;max-width:440px;background:var(--bg2);border-radius:12px;padding:13px 15px;margin-top:16px;text-align:left}
+.ex .en{font-size:14.5px;line-height:1.6}
+.ex .cn{font-size:12.5px;color:var(--mut);margin-top:4px}
+
+/* 认识 / 不认识：黑白下靠「实心黑底 + 细线勾」与「空心描边 + 细线叉」区分，不依赖颜色 */
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;
+  font-size:15px;font-weight:600;letter-spacing:.06em;padding:13px 0;min-height:48px;border-radius:12px;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease}
+.g-btn.good{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.g-btn.bad{background:var(--card);color:var(--ink);border:1px solid var(--ink)}
+.g-btn:active{transform:translateY(1px)}
+.g-btn:disabled{background:transparent;color:var(--mut);border:1px dashed var(--line);cursor:default;transform:none}
+
+/* ---------- finish ---------- */
+.center-box{padding:44px 24px;text-align:center}
+.center-box .big{display:flex;justify-content:center;color:var(--ink);margin-bottom:16px}
+.center-box h2{font-size:19px;font-weight:600;letter-spacing:.08em;margin-bottom:8px}
+.center-box p{font-size:13.5px;color:var(--mut);margin-bottom:22px}
+.center-box .btn{min-width:170px}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fin-stats{display:flex;justify-content:center;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+.fin-stats span{background:var(--bg2);border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+
+/* ---------- word list ---------- */
+.search-card{padding:6px 14px;display:flex;align-items:center;gap:10px}
+.search-card .ico{color:var(--mut)}
+.search-card input{flex:1;min-width:0;border:none;outline:none;font-size:15px;font-family:inherit;background:none;color:var(--ink);
+  padding:12px 0;min-height:44px}
+.search-card input::placeholder{color:var(--mut)}
+.search-card .cnt{font-size:11.5px;color:var(--mut);flex-shrink:0}
+.wrow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);
+  transition:background .18s ease}
+.wrow:last-child{border-bottom:none}
+.wrow .wl{flex:1;min-width:0}
+.wrow b{font-family:var(--serif);font-size:16.5px;font-weight:600}
+.wrow .phon{font-family:var(--mono);font-size:11.5px;color:var(--mut);margin-left:8px}
+.wrow p{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chip{flex-shrink:0;font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;letter-spacing:.04em;
+  border:1px solid var(--line);background:transparent;color:var(--mut)}
+.chip.s0{background:transparent;color:var(--mut);border-color:var(--line)}
+.chip.s1{background:var(--bg2);color:var(--ink2);border-color:var(--line)}
+.chip.s2{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ---------- modal / toast ---------- */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(17,17,17,.34);display:flex;align-items:center;justify-content:center;padding:20px}
+.sheet{width:100%;max-width:400px;max-height:86vh;overflow:auto;margin:0}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sheet-head h3{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:.1em;margin:0;color:var(--ink)}
+.sheet h4{font-size:12px;color:var(--mut);margin:18px 0 10px;font-weight:600;letter-spacing:.12em}
+.acct-line{display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:10px;padding:11px 13px;font-size:13.5px;color:var(--ink2)}
+.acct-line b{color:var(--ink);font-weight:600}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;font-size:13.5px;font-weight:600;
+  cursor:pointer;font-family:inherit;color:var(--mut);min-height:40px;
+  transition:background .18s ease,border-color .18s ease,color .18s ease}
+.pills button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#toast{position:fixed;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(12px);z-index:99;
+  background:var(--ink);color:var(--bg);font-size:13.5px;padding:11px 20px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#cfx{position:fixed;inset:0;z-index:98;pointer-events:none;display:none}
+
+footer{text-align:center;font-size:11.5px;color:var(--mut);padding-top:8px}
+
+/* 三端适配：手机 ≤639px 单列 / 平板 640–1023px 两列 / PC ≥1024px 桌面分栏 */
+@media (max-width:639px){
+  .wrap{max-width:100%;padding:0 16px calc(76px + env(safe-area-inset-bottom))}
+  header{padding:10px 0 8px}
+  .brand-ico{width:34px;height:34px}
+  .brand h1{font-size:15.5px}
+  .brand p{font-size:11px}
+  .user-chip{max-width:104px;padding:5px 9px;font-size:12px}
+  .streak-pill{padding:5px 9px;font-size:12px}
+  .icon-btn{width:44px;height:44px}
+  .pills button{min-height:44px}
+  .field{min-height:44px}
+  .card{padding:15px;border-radius:14px}
+  .tabs button{min-height:44px}
+  .checkin-btn{padding:0 18px}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .heat{max-width:300px}
+  .fc{height:clamp(300px,52vh,380px)}
+  .center-box{padding:32px 18px}
+  .center-box .btn{min-width:0;width:100%}
+  .btn-row .btn{flex:1}
+  .sheet{max-width:100%}
+  #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media (min-width:640px) and (max-width:1023px){
+  .wrap{max-width:768px;padding:0 28px 72px}
+  #v-home{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  #v-home>*{margin-bottom:0}
+  .ck-card{grid-column:1/-1}
+  .duo{grid-column:1}
+  .prog-card{grid-column:2}
+  .heat{max-width:340px}
+  .sheet{max-width:420px}
+}
+@media (min-width:1024px){
+  .wrap{max-width:1120px;padding:0 40px 88px}
+  header{padding:16px 0 12px}
+  .tabs{max-width:560px;margin:16px auto 18px}
+  #v-home{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+  #v-home>*{margin-bottom:0}
+  .ck-card{grid-column:1;grid-row:1}
+  .duo{grid-column:2;grid-row:1;grid-template-columns:1fr}
+  .prog-card{grid-column:1/-1;grid-row:2}
+  .card{padding:22px}
+  .ck-card{padding:24px}
+  .heat{max-width:420px}
+  .grid4{gap:12px}
+  .grid4>div{padding:14px 6px}
+  #sessBox,#learnPanel,#finBox{max-width:720px;margin:0 auto}
+  .fc{height:440px}
+  .fc-word{font-size:48px}
+  .back-head .fc-word{font-size:28px}
+  .center-box{padding:48px 28px}
+  #wordList{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-content:start}
+  #wordList .wrow{padding:13px 2px}
+  .sheet{max-width:460px}
+}
+
+/* 悬停反馈只在有指针的桌面设备启用（触屏不受 sticky hover 影响） */
+@media (hover:hover) and (pointer:fine){
+  .icon-btn:hover{background:var(--acc-soft);border-color:var(--ink);color:var(--ink)}
+  .user-chip:hover{color:var(--ink);border-color:var(--ink)}
+  .tabs button:hover{color:var(--ink);background:var(--acc-soft)}
+  .tabs button.on:hover{color:var(--bg);background:var(--ink)}
+  .action:hover{border-color:var(--ink);background:var(--acc-soft)}
+  .action:active{transform:translateY(1px)}
+  .checkin-btn:hover{opacity:.85}
+  .checkin-btn.done:hover{opacity:1}
+  .btn:hover{opacity:.85}
+  .btn.ghost:hover,.btn.danger:hover{opacity:1;background:var(--acc-soft);border-color:var(--ink)}
+  .btn:disabled:hover{background:transparent;border-color:var(--line);opacity:1}
+  .fc-face:hover{border-color:var(--ink)}
+  .fc-back:hover{border-color:var(--line)}
+  .speak:hover{border-color:var(--ink);color:var(--ink);background:var(--acc-soft)}
+  .g-btn:not(:disabled):hover{background:var(--acc-soft);color:var(--ink)}
+  .g-btn.good:not(:disabled):hover{background:var(--ink);color:var(--bg);opacity:.88}
+  .pills button:hover{border-color:var(--ink);color:var(--ink)}
+  .pills button.on:hover{background:var(--ink);color:var(--bg)}
+  .wrow:hover{background:var(--bg2);border-radius:8px}
+}
+
+/* ============ 夜间皮肤：在上面的结构样式之上换外观（玻璃卡片、星光金主按钮、薰衣草热力图） ============ */
+body{background:var(--sky);background-attachment:fixed}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(1px 1px at 12% 22%,var(--ink) 50%,transparent 51%),radial-gradient(1px 1px at 68% 14%,var(--ink) 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 38% 72%,var(--ink) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 54% 40%,var(--acc) 50%,transparent 51%);
+  background-size:420px 380px,520px 460px,610px 540px,900px 800px}
+html[data-theme="light"] body::before{opacity:.15}
+::selection{background:var(--acc2);color:#0b0d18}
+header{background:color-mix(in srgb,var(--card-solid) 70%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+.brand-ico{border-radius:12px;color:var(--acc);background:var(--card)}
+.brand h1{font-family:var(--serif);font-weight:600;letter-spacing:.06em}
+.brand p{font-style:italic;font-family:var(--serif)}
+.dot.on{background:var(--acc3);border-color:var(--acc3)}
+.dot.sync{border-color:var(--acc)}
+.streak-pill b{color:var(--acc)}
+.icon-btn{border-radius:12px}
+.l-card,.card,.action{background:var(--card);border-color:var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+.login-ov{background:var(--sky)}
+.l-card{border-radius:24px}
+.l-card .l-ico{color:var(--acc)}
+.l-card h2,.ck-row h2,.center-box h2,.sheet-head h3{font-family:var(--serif);font-weight:600}
+.l-card input,.field{background:color-mix(in srgb,var(--card-solid) 60%,transparent);border-color:var(--line2)}
+.l-card input:focus,.field:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+.tabs{background:var(--card);border-color:var(--line);border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tabs button{border-radius:999px}
+.tabs button.on{background:var(--acc);color:var(--acc-ink)}
+.badge{background:var(--acc2);color:#0b0d18;border-color:transparent}
+.card h3{color:var(--acc);font:italic 500 13.5px var(--serif);letter-spacing:.06em}
+.warn{border-left-color:var(--acc)}
+.checkin-btn{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);border-radius:999px;box-shadow:0 10px 30px -12px color-mix(in srgb,var(--acc) 70%,transparent)}
+.checkin-btn.done{box-shadow:none}
+.heat i{background:var(--bg2)}
+.heat i.today{outline-color:var(--acc)}
+.action .a-ico{border-radius:12px}
+.action.learn .a-ico{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.action.rev .a-ico{border-color:var(--acc2);color:var(--acc2)}
+.overall span{color:var(--acc)}
+.bar i{background:linear-gradient(90deg,var(--acc3),var(--acc2),var(--acc))}
+.grid4>div{border:1px solid var(--line)}
+.grid4 b{font-family:var(--serif);font-weight:500;font-size:22px;color:var(--ink)}
+.btn{border-radius:999px;color:var(--acc-ink);background:var(--acc);border-color:var(--acc)}
+.btn.ghost,.btn.danger{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.green{background:var(--acc2);color:#0b0d18;border-color:var(--acc2)}
+/* 翻面卡片不能套 backdrop-filter（会把 3D 压平），所以单独给底色 */
+.fc-face{border-radius:24px;border-color:var(--line2);box-shadow:var(--shadow);background:linear-gradient(160deg,#1a1838,#111a2a 60%,#0e1222)}
+html[data-theme="light"] .fc-face{background:linear-gradient(160deg,#efeafe,#f4fbfb 60%,#fff)}
+.fc-tag{color:var(--acc);border-color:var(--line2);font-family:var(--serif);font-style:italic;letter-spacing:.1em;font-weight:500}
+.fc-word{font-weight:400;font-variation-settings:"opsz" 144;letter-spacing:-.01em}
+.fc-phon{color:var(--acc3)}
+.speak{color:var(--acc);background:transparent}
+.tr .pos{color:var(--acc2);border-color:var(--line2)}
+.ex{border:1px solid var(--line)}
+.g-btn{border-radius:999px}
+.g-btn.good{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.g-btn.bad{background:transparent;color:var(--ink);border-color:var(--line2)}
+.fin-stats span{border:1px solid var(--line)}
+.center-box .big{color:var(--acc)}
+.wrow b{font-weight:500}
+.wrow .phon{color:var(--acc3)}
+.chip.s1{color:var(--acc2);border-color:color-mix(in srgb,var(--acc2) 40%,transparent);background:color-mix(in srgb,var(--acc2) 10%,transparent)}
+.chip.s2{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.modal{background:rgba(4,5,12,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal .card.sheet{background:var(--card-solid);backdrop-filter:none}
+.acct-line b{color:var(--acc)}
+.pills button{background:transparent}
+.pills button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+#toast{background:var(--card-solid);color:var(--ink);border:1px solid var(--line2);border-radius:999px;box-shadow:var(--shadow)}
+footer{font-family:var(--serif);font-style:italic}
+@media (hover:hover) and (pointer:fine){
+  .icon-btn:hover,.user-chip:hover,.speak:hover{border-color:var(--line2);color:var(--acc);background:var(--acc-soft)}
+  .tabs button.on:hover{color:var(--acc-ink);background:var(--acc)}
+  .action:hover{border-color:var(--line2);background:var(--acc-soft)}
+  .btn:hover{opacity:1;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--acc) 70%,transparent)}
+  .btn.ghost:hover,.btn.danger:hover{background:var(--acc-soft);border-color:var(--ink2);box-shadow:none}
+  .fc-face:hover{border-color:var(--acc)}
+  .fc-back:hover{border-color:var(--line2)}
+  .g-btn.good:not(:disabled):hover{background:var(--acc);color:var(--acc-ink);opacity:1;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--acc) 70%,transparent)}
+  .g-btn.bad:not(:disabled):hover{background:var(--acc-soft);color:var(--ink)}
+  .pills button:hover{border-color:var(--line2);color:var(--ink)}
+  .pills button.on:hover{background:var(--acc);color:var(--acc-ink)}
+}
+
+/* ============ 重构的版面层（2026-11）：少框、多留白、衬线大字；只动外观，id 和逻辑都没变 ============ */
+header{padding:16px 0 14px;border-bottom-color:var(--line)}
+.brand h1{font-style:italic;font-weight:400;font-size:21px;letter-spacing:.02em}
+.brand p{font-size:12px}
+.tabs{max-width:520px;margin:22px auto 26px;padding:5px}
+.tabs button{letter-spacing:.14em;font-weight:500}
+/* 今日 */
+.eyebrow{display:block;font:italic 14px var(--serif);color:var(--acc);letter-spacing:.06em;margin-bottom:4px}
+.ck-card{padding:28px 30px}
+.ck-row{align-items:flex-end;margin-bottom:24px}
+.ck-row h2{font-size:34px;font-weight:600;letter-spacing:.06em;line-height:1.2}
+.ck-row p{font-size:13.5px;margin-top:6px}
+.checkin-btn{min-height:48px;padding:0 30px;font-size:15px;letter-spacing:.2em}
+.heat{max-width:none;gap:4px}
+.heat-col{gap:4px}
+.heat i{border-radius:3px;transition:transform .3s}
+.heat i:hover{transform:scale(1.35)}
+/* 两个动作：整行按钮，图标 | 文字 | 箭头 */
+.action{flex-direction:row;align-items:center;gap:16px;padding:20px 22px}
+.action .a-ico{width:46px;height:46px;border-radius:14px;flex-shrink:0}
+.a-txt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.action b{font-family:var(--serif);font-weight:600;font-size:19px;letter-spacing:.06em}
+.a-go{font-size:18px;color:var(--mut);transition:transform .45s cubic-bezier(.2,.7,.2,1),color .3s}
+.action:hover .a-go{transform:translateX(5px);color:var(--acc)}
+.action{transition:border-color .3s,background .3s,transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+@media (hover:hover) and (pointer:fine){.action:hover{transform:translateY(-3px)}}
+/* 进度：去掉格子，用细线分隔的大号数字 */
+.prog-card{padding:26px 30px}
+.overall{margin:4px 0 22px}
+.bar{height:6px;background:var(--line)}
+.bar.big{height:6px}
+.grid4{gap:0;text-align:left}
+.grid4>div{background:none!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0;padding:4px 0 4px 18px}
+.grid4>div:first-child{border-left:0!important;padding-left:0}
+.grid4 b{font-size:36px;font-weight:400;font-variation-settings:"opsz" 96;line-height:1.1}
+.grid4 span{font-size:12px;letter-spacing:.14em}
+/* 学习：卡片更大、更安静 */
+.sess-head{margin-bottom:18px}
+.sess-head .bar i{background:linear-gradient(90deg,var(--acc3),var(--acc2),var(--acc))}
+.sess-title{font:italic 14px var(--serif);letter-spacing:.06em;color:var(--acc)}
+.fc{height:clamp(340px,58vh,460px);margin-bottom:20px}
+.fc-face{padding:34px}
+.fc-word{font-size:clamp(40px,9vw,64px)}
+.fc-tip{font-style:italic;font-family:var(--serif)}
+.back-head .fc-word{font-size:30px}
+.tr{font-size:17px}
+.ex{border-radius:16px;padding:16px 18px}
+.grade{gap:14px}
+.g-btn{min-height:54px;font-size:16px;letter-spacing:.12em}
+/* 词库 */
+.search-card{border-radius:999px;padding:4px 20px}
+#wordList.card{padding:8px 24px}
+.wrow b{font-size:18px}
+.chip{font-family:var(--serif);font-style:italic;letter-spacing:.04em}
+/* 入场：每次切到某一页，里面的块错开浮上来 */
+#v-home>*,#v-list>*,#sessBox,#finBox>*{animation:riseIn .7s cubic-bezier(.2,.7,.2,1) both}
+#v-home>*:nth-child(2){animation-delay:.08s}
+#v-home>*:nth-child(3){animation-delay:.16s}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:639px){
+  .ck-card,.prog-card{padding:22px 20px}
+  .ck-row h2{font-size:28px}
+  .grid4{grid-template-columns:repeat(2,1fr);row-gap:16px}
+  .grid4>div:nth-child(3){border-left:0!important;padding-left:0}
+  .grid4 b{font-size:30px}
+  .action{padding:16px 18px}
+}
+
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cfx"></canvas>
+
+<!-- ===== 登录层 ===== -->
+<div class="login-ov hide" id="loginOv">
+  <div class="l-card">
+    <div class="l-ico"><svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 3.4h10.8v17.2l-5.4-3.9-5.4 3.9z"/><path d="M14.5 7.5a2.9 2.9 0 1 0 0 5.6"/></svg></div>
+    <h2 id="loginTitle">背单词</h2>
+    <div class="l-btns">
+      <button class="btn ghost" id="btnLog">登录</button>
+      <button class="btn" id="btnReg">注册</button>
+    </div>
+    <p class="l-msg" id="liMsg"></p>
+  </div>
+</div>
+
+<div class="wrap" id="appWrap">
+  <header>
+    <div class="brand">
+      <span class="brand-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 3.4h10.8v17.2l-5.4-3.9-5.4 3.9z"/><path d="M14.5 7.5a2.9 2.9 0 1 0 0 5.6"/></svg></span>
+      <div><h1 id="brandTitle">背单词</h1><p id="hdrDate"></p></div>
+    </div>
+    <div class="hdr-right">
+      <div class="user-chip hide" id="userChip" title="同步状态"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.6-3.7 3.7-6 7.2-6s6.6 2.3 7.2 6"/></svg><b id="userName"></b><i class="dot off" id="syncDot"></i></div>
+      <div class="streak-pill" title="连续打卡天数"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c2.4 2.8 4.6 4.6 4.6 7.9a4.6 4.6 0 1 1-9.2 0C7.4 9.6 9.6 7.8 12 5z"/></svg><b id="streakNum">0</b>天</div>
+      <button class="icon-btn" id="btnSettings" title="设置" aria-label="设置"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="12" r="7.3"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.35 5.35 6.84 6.84M18.65 5.35 17.16 6.84M5.35 18.65 6.84 17.16M18.65 18.65 17.16 17.16"/></svg></button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="home" class="on">今日</button>
+    <button data-tab="study">学习</button>
+    <button data-tab="review">复习<i class="badge" id="dueBadge"></i></button>
+    <button data-tab="list">词库</button>
+  </nav>
+
+  <main>
+    <!-- ========== 今日 ========== -->
+    <section id="v-home">
+      <div class="card ck-card">
+        <div class="ck-row">
+          <div>
+            <span class="eyebrow">Today</span>
+            <h2 id="ckTitle">今天</h2>
+            <p id="ckSub"></p>
+          </div>
+          <button class="checkin-btn" id="btnCheckin">打卡</button>
+        </div>
+        <div class="heat" id="heatmap"></div>
+      </div>
+
+      <div class="duo">
+        <button class="action learn" id="btnStudy">
+          <span class="a-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10.4 5.2 8.2 4.5 5.4 4.5H3.5v13.1h1.9c2.8 0 5 .7 6.6 2.1 1.6-1.4 3.8-2.1 6.6-2.1h1.9V4.5h-1.9c-2.8 0-5 .7-6.6 2.1z"/><path d="M12 6.6v13.1"/></svg></span><span class="a-txt"><b>学习新词</b><i id="studySub"></i></span><span class="a-go" aria-hidden="true">→</span>
+        </button>
+        <button class="action rev" id="btnReview">
+          <span class="a-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span><span class="a-txt"><b>开始复习</b><i id="reviewSub"></i></span><span class="a-go" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="card prog-card">
+        <h3>Progress · 学习进度</h3>
+        <div class="overall"><div class="bar big"><i id="barAll"></i></div><span id="pctAll">0%</span></div>
+        <div class="grid4">
+          <div><b id="stLearned">0</b><span>已学</span></div>
+          <div><b id="stMaster">0</b><span>已掌握</span></div>
+          <div><b id="stDue">0</b><span>待复习</span></div>
+          <div><b id="stDays">0</b><span>打卡天数</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 学习 / 复习 ========== -->
+    <section id="v-learn" class="hide">
+      <div id="learnPanel"></div>
+
+      <div id="sessBox" class="hide">
+        <div class="sess-head">
+          <button class="icon-btn" id="btnQuit" title="结束本组" aria-label="结束本组"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/></svg></button>
+          <div class="bar"><i id="sessBar"></i></div>
+          <span class="muted" id="sessCount">0/0</span>
+        </div>
+        <p class="sess-title" id="sessTitle"></p>
+        <div class="fc" id="fc">
+          <div class="fc-inner">
+            <div class="fc-face fc-front" id="faceFront">
+              <span class="fc-tag" id="fcTag">NEW</span>
+              <h2 class="fc-word" id="fWord"></h2>
+              <p class="fc-phon" id="fPhon"></p>
+              <button class="speak" id="spkFront" title="朗读" aria-label="朗读"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+              <p class="fc-tip"></p>
+            </div>
+            <div class="fc-face fc-back" id="faceBack">
+              <div class="back-head">
+                <h2 class="fc-word" id="bWord"></h2>
+                <span class="fc-phon" id="bPhon"></span>
+                <button class="speak mini" id="spkBack" title="朗读" aria-label="朗读"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+              </div>
+              <div class="tr-list" id="bTrans"></div>
+              <div class="ex" id="bEx"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grade">
+          <button class="g-btn bad" id="gBad" disabled><svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/></svg>不认识</button>
+          <button class="g-btn good" id="gGood" disabled><svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 12.4 9.4 17.2 19.4 7.2"/></svg>认识</button>
+        </div>
+      </div>
+
+      <div id="finBox" class="hide"></div>
+    </section>
+
+    <!-- ========== 词库 ========== -->
+    <section id="v-list" class="hide">
+      <div class="card search-card">
+        <svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20.5 20.5"/></svg>
+        <input id="q" placeholder="搜索单词或释义…">
+        <span class="cnt" id="qCount"></span>
+      </div>
+      <div class="card" id="wordList"></div>
+      <button class="btn ghost hide" id="moreBtn" style="width:100%">显示更多</button>
+    </section>
+  </main>
+
+  <footer id="pageFoot"></footer>
+</div>
+
+<!-- ========== 设置 ========== -->
+<div class="modal hide" id="modal">
+  <div class="sheet card">
+    <div class="sheet-head"><h3><svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="12" r="7.3"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.35 5.35 6.84 6.84M18.65 5.35 17.16 6.84M5.35 18.65 6.84 17.16M18.65 18.65 17.16 17.16"/></svg>设置</h3><button class="icon-btn" id="btnCloseModal" title="关闭" aria-label="关闭"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/></svg></button></div>
+    <div id="acctBox" class="hide">
+      <h4>账号</h4>
+      <div class="acct-line">当前用户：<b id="acctName"></b></div>
+      <div class="btn-row" style="justify-content:flex-start;margin-top:10px">
+        <button class="btn ghost" id="btnLogout" style="padding:10px 18px;font-size:14px">退出登录</button>
+      </div>
+    </div>
+    <h4>应用名称</h4>
+    <input id="titleInput" class="field" maxlength="24" placeholder="背单词" autocomplete="off">
+    <p class="muted small" style="margin-top:6px">当前：<b id="titlePreview">背单词</b></p>
+
+    <h4>词库</h4>
+    <div class="acct-line" style="margin-bottom:10px">
+      当前词库：<b id="lexNow">—</b>
+    </div>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn ghost" id="btnImportLex" style="padding:10px 18px;font-size:14px"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>导入词库文件</button>
+      <button class="btn ghost" id="btnPasteLex" style="padding:10px 18px;font-size:14px"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 8 20H4v-4z"/><path d="M13.5 6.5 17.5 10.5"/></svg>粘贴文本导入</button>
+      <input type="file" id="fileLex" accept=".json,.txt,.csv" class="hide">
+    </div>
+    <div id="pasteBox" class="hide" style="margin-top:12px;background:var(--bg2);border-radius:14px;padding:12px">
+      <input id="lexName" class="field" maxlength="24" placeholder="词库名称" autocomplete="off" style="margin-bottom:8px">
+      <textarea id="lexText" class="field" rows="5" spellcheck="false" placeholder="每行一个词：词 + 释义（制表符/逗号/空格分隔），也可直接粘贴 JSON
+abandon    放弃，抛弃
+abruptly   突然地"></textarea>
+      <div class="btn-row" style="justify-content:flex-start;margin-top:8px">
+        <button class="btn" id="btnDoImport" style="padding:9px 18px;font-size:14px">开始导入</button>
+        <button class="btn ghost" id="btnCancelPaste" style="padding:9px 18px;font-size:14px">取消</button>
+      </div>
+      <p class="l-msg" id="lexMsg" style="margin-top:8px"></p>
+    </div>
+    <div id="lexList" style="margin-top:12px"></div>
+
+    <h4>每日新词目标</h4>
+    <div class="pills" id="goalPills"></div>
+    <h4>数据备份</h4>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn ghost" id="btnExport" style="padding:10px 18px;font-size:14px"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 19.5h15"/></svg>导出备份</button>
+      <button class="btn ghost" id="btnImport" style="padding:10px 18px;font-size:14px"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>导入备份</button>
+      <input type="file" id="fileImport" accept=".json" class="hide">
+    </div>
+    <h4>危险操作</h4>
+    <button class="btn danger" id="btnClear" style="padding:10px 18px;font-size:14px"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 12.5h9L17.5 7"/><path d="M10.5 10.5v6M13.5 10.5v6"/></svg>清空学习记录</button>
+    <p class="muted small" style="margin-top:14px" id="storageTip">进度仅存本机，换设备请导出备份</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="__WORDS_URL__"></script>
+<script src="__SYNC_URL__"></script>
+<script>
+'use strict';
+/* ---------- 词表与常量 ---------- */
+const IV=[10*6e4, 1,2,4,8,16,32].map((d,i)=>i?d*864e5:d*6e4); // 10min, 1,2,4,8,16,32 天
+
+/* 词库：内置 + 可导入。WORDS/WMAP 用 let 以便整库替换；会话开始时快照引用，中途切库不错位 */
+const BUILTIN_LEX='示例词库';
+const LEX_MAX_WORDS=50000;      // 与服务端上限保持一致
+let WORDS=BUILTIN_WORDS, WMAP={}, TOTAL=0, curLex=BUILTIN_LEX;
+function buildIndex(){WMAP={};WORDS.forEach((x,i)=>{WMAP[x.w]=i;});TOTAL=WORDS.length;}
+function lexWords(name){
+  if(!name||name===BUILTIN_LEX)return BUILTIN_WORDS;
+  const l=db&&db.lexicons&&db.lexicons[name];
+  return (l&&Array.isArray(l.w)&&l.w.length)?l.w:BUILTIN_WORDS;
+}
+function applyLexicon(){
+  const want=(db&&db.activeLex)||'';
+  curLex=(want&&db.lexicons&&db.lexicons[want])?want:BUILTIN_LEX;
+  WORDS=lexWords(curLex);
+  buildIndex();
+}
+buildIndex();   // 首屏先用内置词库建索引
+
+/* ---------- 工具 ---------- */
+const $=id=>document.getElementById(id);
+const $$=s=>document.querySelectorAll(s);
+function dstr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDate(d){return (d.getMonth()+1)+'月'+d.getDate()+'日 周'+'日一二三四五六'[d.getDay()];}
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400);}
+
+/* 面板图标由脚本生成。尺寸必须写成 width/height 属性，内联 SVG 没尺寸会撑破布局；
+   颜色用 currentColor 跟随文字色。 */
+const ICO_ATTR=' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const ICONS={
+  book:'<path d="M12 6.6C10.4 5.2 8.2 4.5 5.4 4.5H3.5v13.1h1.9c2.8 0 5 .7 6.6 2.1 1.6-1.4 3.8-2.1 6.6-2.1h1.9V4.5h-1.9c-2.8 0-5 .7-6.6 2.1z"/><path d="M12 6.6v13.1"/>',
+  refresh:'<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  check:'<circle cx="12" cy="12" r="8.6"/><path d="M8.2 12.3 11 15.1 16 9.6"/>',
+  clock:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.4 2.1"/>'
+};
+function ico(name,px){
+  px=px||18;
+  return '<svg class="ico"'+ICO_ATTR+' width="'+px+'" height="'+px+'" stroke-width="1.4">'+(ICONS[name]||'')+'</svg>';
+}
+
+/* ---------- 运行模式 ---------- */
+let MODE='standalone';      // 'standalone' 单机版 / 'server' 多用户在线版
+let LS='cet4_v1';           // 单机版存储键；服务器版为 'cet4_u_<用户名>'
+let ME=null;                // 服务器模式：当前用户名
+let db=null;                // 启动后初始化
+
+/* 登录统一在 /login（Cookie 全站通用）；旧版存在本机的令牌只在启动时换一次 Cookie 就删掉 */
+function tokensMap(){try{return JSON.parse(localStorage.getItem('cet4_tokens')||'{}')}catch(e){return{}}}
+function curToken(){const n=localStorage.getItem('cet4_active');return n?(tokensMap()[n]||null):null;}
+function dropToken(){localStorage.removeItem('cet4_tokens');localStorage.removeItem('cet4_active');}
+
+async function api(path,body){
+  const h={'Content-Type':'application/json'};
+  const r=await fetch(path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+  let j=null; try{j=await r.json()}catch(e){}
+  if(!r.ok){const err=new Error((j&&j.error)||('HTTP '+r.status));err.status=r.status;throw err;}
+  return j;
+}
+
+/* ---------- 数据访问 ---------- */
+function newLocalDB(){return{words:{},log:{},checkins:{},settings:{goal:20,u:0},lexicons:{},activeLex:'',lexU:0,lexDeleted:{},resetId:''};}
+/* 把任意来源（本地存储 / 备份文件 / 服务端同步）的 db 补齐成本程序期望的形状 */
+function normLocalDB(d){
+  if(!(d&&typeof d==='object'&&d.words&&d.log&&d.checkins&&d.settings))d=newLocalDB();
+  // settings.u = 用户最后一次主动修改目标的时刻；u=0 表示「本机没改过」，
+  // 服务端据此避免用新设备的默认 goal=20 覆盖用户已保存的目标。
+  if(typeof d.settings.u!=='number')d.settings.u=0;
+  if(typeof d.settings.tu!=='number')d.settings.tu=0;
+  if(typeof d.settings.title!=='string')d.settings.title='';
+  if(!d.lexicons||typeof d.lexicons!=='object')d.lexicons={};
+  if(typeof d.activeLex!=='string')d.activeLex='';
+  if(typeof d.lexU!=='number')d.lexU=0;
+  if(!d.lexDeleted||typeof d.lexDeleted!=='object')d.lexDeleted={};
+  if(!/^\d{12}:[a-z0-9-]{8,80}$/.test(d.resetId||''))d.resetId='';
+  return d;
+}
+function initDB(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
+  db=normLocalDB(d);
+}
+let localRevision=0;
+const save=()=>{localRevision++;try{localStorage.setItem(LS,JSON.stringify(db));}catch(e){toast('保存失败：存储空间不足');}
+  if(MODE==='server')scheduleSync();};
+
+function todayLog(){const k=dstr();return db.log[k]||(db.log[k]={learned:0,reviewed:0});}
+function addedToday(){const k=dstr();let n=0;for(const w in db.words)if(db.words[w].added===k)n++;return n;}
+function dueList(){const now=Date.now();
+  return Object.keys(db.words).filter(w=>db.words[w].due<=now).sort((a,b)=>db.words[a].due-db.words[b].due);}
+function nextDue(){const now=Date.now();let m=Infinity;
+  for(const w in db.words){const d=db.words[w].due;if(d>now&&d<m)m=d;}return m;}
+function stats(){let master=0;for(const w in db.words)if(db.words[w].s>=4)master++;
+  return {learned:Object.keys(db.words).length,master,due:dueList().length,days:Object.keys(db.checkins).length};}
+function isCheckedIn(){return !!db.checkins[dstr()];}
+function checkin(){db.checkins[dstr()]=1;save();}
+function streak(){let n=0;const d=new Date();
+  if(!db.checkins[dstr(d)])d.setDate(d.getDate()-1);
+  while(db.checkins[dstr(d)]){n++;d.setDate(d.getDate()-1);}return n;}
+
+/* ---------- 发音 ---------- */
+let enVoice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices();
+  enVoice=vs.find(v=>/^en/i.test(v.lang)&&/google|aria|zira|natural|samantha|daniel/i.test(v.name))
+        ||vs.find(v=>/^en/i.test(v.lang))||null;}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(t){if(!('speechSynthesis' in window))return;
+  const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=.85;
+  speechSynthesis.cancel();speechSynthesis.speak(u);}
+
+/* ---------- 同步引擎（服务器模式） ---------- */
+let syncing=false,syncTid=null,lastSync=0;
+function setDot(st){const d=$('syncDot');if(!d)return;
+  d.className='dot '+(st||'off');
+  d.title=st==='on'?('已同步 · '+new Date(lastSync).toLocaleTimeString()):
+           st==='sync'?'同步中…':'离线（恢复网络后自动同步）';}
+function scheduleSync(){if(MODE!=='server')return;clearTimeout(syncTid);syncTid=setTimeout(doSync,1200);}
+async function doSync(){
+  if(MODE!=='server'||!ME||syncing)return;
+  const revision=localRevision, storageKey=LS;
+  syncing=true;setDot('sync');
+  try{
+    const r=await api('/api/sync',{db});
+    if(r&&r.db){
+      if(storageKey!==LS){syncing=false;return;}
+      const previousReset=db.resetId;
+      db=revision===localRevision ? normLocalDB(r.db) : normLocalDB(CET4Sync.merge(normLocalDB(r.db),db));
+      localStorage.setItem(LS,JSON.stringify(db));
+      lastSync=Date.now();setDot('on');
+      // 服务端可能带回不同的「当前词库」（比如在另一台设备切换过）。
+      // 切换会让词表下标全部改变，因此正在进行的会话必须作废，否则卡片会取错词。
+      const before=curLex;
+      applyLexicon();
+      if(previousReset!==db.resetId&&sess){sess=null;toast('学习记录已在其他设备重置，请重新开始学习');}
+      else if(before!==curLex&&sess){sess=null;toast('当前词库已切换为「'+curLex+'」');}
+      if(tab==='home')renderHome();
+      else if(tab==='learn'){if(sess)showSess();else renderLearnPanel();}
+      else if(tab==='list')renderList();
+    }else throw new Error('bad');
+  }catch(e){
+    if(e&&e.status===401){
+      // 登录已失效：可能在账号页把这台设备退出了，或者改过密码
+      syncing=false;
+      showLogin('登录状态已失效，请重新登录');
+      return;
+    }
+    setDot('off');
+  }
+  syncing=false;
+  if(revision!==localRevision)scheduleSync();
+}
+setInterval(()=>{if(MODE==='server'&&ME&&(Date.now()-lastSync>5*60e3))doSync();},60e3);
+addEventListener('online',()=>{if(MODE==='server')doSync();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&MODE==='server')beaconSync();
+});
+function beaconSync(){
+  try{
+    if(!ME)return;
+    // keepalive fetch 在页面隐藏/关闭时也会发完，Cookie 照常带上
+    fetch('/api/sync',{method:'POST',keepalive:true,credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({db})}).then(()=>{lastSync=Date.now();}).catch(()=>{});
+  }catch(e){}
+}
+
+/* ---------- UI 框架 ---------- */
+let tab='home', learnMode='study';
+const VIEW={home:'v-home',learn:'v-learn',list:'v-list'};
+function switchTab(t){
+  tab=t;
+  for(const k in VIEW)$(VIEW[k]).classList.toggle('hide',k!==t);
+  $$('#tabs button').forEach(b=>{
+    const bt=b.dataset.tab;
+    b.classList.toggle('on',bt===(t==='learn'?learnMode:t));
+  });
+  if(t==='home')renderHome();
+  else if(t==='learn'){sess?showSess():renderLearnPanel();}
+  else if(t==='list')renderList();
+}
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+  const t=b.dataset.tab;
+  if(t==='study'){learnMode='study';switchTab('learn');}
+  else if(t==='review'){learnMode='review';switchTab('learn');}
+  else switchTab(t);
+}));
+
+/* 自定义标题存在 db 里（可多端同步）；登录页那时读不到 db，所以本机另缓存一份 */
+const TITLE_CACHE='words_title_v1';
+function cachedTitle(){try{return localStorage.getItem(TITLE_CACHE)||'';}catch(e){return '';}}
+function appTitle(){
+  const t=(db&&db.settings&&db.settings.title);
+  return t||cachedTitle()||'背单词';
+}
+function renderTitle(){
+  const t=appTitle();
+  const b=$('brandTitle'); if(b)b.textContent=t;
+  const l=$('loginTitle'); if(l)l.textContent=t;
+  const p=$('titlePreview'); if(p)p.textContent=t;
+  document.title=t;
+  if(db&&db.settings&&db.settings.title){
+    try{localStorage.setItem(TITLE_CACHE,db.settings.title);}catch(e){}
+  }
+}
+function renderHeader(){
+  renderTitle();
+  $('hdrDate').textContent=fmtDate(new Date())+' · '+curLex;
+  $('streakNum').textContent=streak();
+  const d=dueList().length;
+  $('dueBadge').textContent=d>99?'99+':(d||'');
+}
+
+/* ---------- 今日页 ---------- */
+function renderHome(){
+  renderHeader();
+  const ck=isCheckedIn();
+  $('btnCheckin').textContent=ck?'今日已打卡':'打卡';
+  $('btnCheckin').classList.toggle('done',ck);
+  $('ckTitle').textContent=ck?'今日已打卡':'今天';
+  $('ckSub').textContent=ck?('已连续 '+streak()+' 天'):'';
+  renderHeat();
+  const goal=db.settings.goal, done=addedToday(), due=dueList().length;
+  $('studySub').textContent=done>=goal?'今日新词已完成':'今日还可学 '+Math.max(goal-done,0)+' 个';
+  $('reviewSub').textContent=due?due+' 个单词到期':'暂无到期词汇';
+  const s=stats();
+  const pct=Math.min(Math.round(s.learned/TOTAL*1000)/10,100);
+  $('barAll').style.width=pct+'%';
+  $('pctAll').textContent=(pct>0&&pct<1?pct.toFixed(1):pct)+'%';
+  $('stLearned').textContent=s.learned;
+  $('stMaster').textContent=s.master;
+  $('stDue').textContent=s.due;
+  $('stDays').textContent=s.days;
+}
+function renderHeat(){
+  const box=$('heatmap');box.innerHTML='';
+  const today=new Date(), dow=(today.getDay()+6)%7;
+  const start=new Date(today);start.setDate(start.getDate()-dow-7*8);
+  for(let wk=0;wk<9;wk++){
+    const col=document.createElement('div');col.className='heat-col';
+    for(let d=0;d<7;d++){
+      const day=new Date(start);day.setDate(start.getDate()+wk*7+d);
+      const cell=document.createElement('i');
+      if(day>today){cell.className='hf';}
+      else{
+        const k=dstr(day),l=db.log[k],n=l?l.learned+l.reviewed:0;
+        cell.className='h'+(n===0?0:n<10?1:n<25?2:n<50?3:4);
+        // 热力图只看 db.log，只打卡没学词的日子会显示成空白，所以补一个环区分
+        const ck=!!db.checkins[k];
+        if(ck&&n===0)cell.classList.add('ck');
+        cell.title=k.slice(5)+' · '+(ck?'已打卡':'未打卡')+
+          ' · 新学 '+(l?l.learned:0)+' · 复习 '+(l?l.reviewed:0);
+        if(k===dstr())cell.classList.add('today');
+      }
+      col.appendChild(cell);
+    }
+    box.appendChild(col);
+  }
+}
+$('btnCheckin').addEventListener('click',()=>{
+  if(isCheckedIn()){toast('今天已打卡');return;}
+  checkin();confetti();toast('打卡成功 · 连续 '+streak()+' 天');
+  renderHome();
+});
+
+/* ---------- 学习/复习入口 ---------- */
+function renderLearnPanel(){
+  renderHeader();
+  const p=$('learnPanel');p.classList.remove('hide');
+  $('sessBox').classList.add('hide');$('finBox').classList.add('hide');
+  const due=dueList().length, s=stats();
+  let html='';
+  if(learnMode==='study'){
+    const goal=db.settings.goal, rem=Math.max(goal-addedToday(),0);
+    if(s.learned>=TOTAL){
+      html='<div class="card center-box"><div class="big">'+ico('check',40)+'</div><h2>词库已学完</h2><p>「'+curLex+'」共 '+TOTAL+' 个单词</p><div class="btn-row"><button class="btn ghost" data-act="goReview">去复习</button></div></div>';
+    }else if(rem>0){
+      html='<div class="card center-box"><div class="big">'+ico('book',40)+'</div><h2>新词学习</h2><p>今日还可学 '+rem+' 个</p><div class="btn-row"><button class="btn" data-act="startStudy">开始学习（'+rem+' 个）</button></div></div>';
+    }else{
+      html='<div class="card center-box"><div class="big">'+ico('check',40)+'</div><h2>今日目标已完成</h2><p>今日已学 '+addedToday()+' 个新词</p><div class="btn-row"><button class="btn" data-act="startStudy10">再学 10 个</button><button class="btn ghost" data-act="goHome">回首页</button></div></div>';
+    }
+  }else{
+    if(due>0){
+      html='<div class="card center-box"><div class="big">'+ico('refresh',40)+'</div><h2>复习时间到</h2><p>'+due+' 个单词到期</p><div class="btn-row"><button class="btn green" data-act="startReview">开始复习（'+due+' 个）</button></div></div>';
+    }else if(s.learned===0){
+      html='<div class="card center-box"><div class="big">'+ico('book',40)+'</div><h2>词库还是空的</h2><p>还没有学过的单词</p><div class="btn-row"><button class="btn" data-act="goStudy">去学新词</button></div></div>';
+    }else{
+      const d=new Date(nextDue());
+      html='<div class="card center-box"><div class="big">'+ico('clock',40)+'</div><h2>暂无到期复习</h2><p>下一个复习时间：'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</p><div class="btn-row"><button class="btn" data-act="goStudy">去学新词</button></div></div>';
+    }
+  }
+  p.innerHTML=html;
+}
+$('learnPanel').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act;
+  if(act==='startStudy')startStudy();
+  else if(act==='startStudy10')startStudy(10);
+  else if(act==='startReview')startReview();
+  else if(act==='goHome')switchTab('home');
+  else if(act==='goStudy'){learnMode='study';switchTab('learn');}
+  else if(act==='goReview'){learnMode='review';switchTab('learn');}
+});
+$('btnStudy').addEventListener('click',()=>{learnMode='study';switchTab('learn');if(!sess)startStudy();});
+$('btnReview').addEventListener('click',()=>{learnMode='review';switchTab('learn');if(!sess)startReview();});
+
+/* ---------- 会话 ---------- */
+let sess=null;
+/* 会话开始时快照当前词库的 WORDS/WMAP 引用。
+ * 这样中途切换词库（或同步回来一个不同的词库）不会让正在背的卡片取错词。 */
+function newSess(type,q){
+  return {type:type,queue:q,idx:0,requeue:{},firstNew:0,again:0,good:0,bad:0,
+          W:WORDS,M:WMAP,lex:curLex};
+}
+function startStudy(extra){
+  let n=extra||Math.max(db.settings.goal-addedToday(),0);
+  if(n<=0)n=10;
+  const q=[];
+  for(const it of WORDS){if(!db.words[it.w]){q.push(it.w);if(q.length>=n)break;}}
+  if(!q.length){renderLearnPanel();return;}
+  sess=newSess('study',q);
+  showSess();
+}
+function startReview(){
+  const q=dueList().slice(0,120);
+  if(!q.length){renderLearnPanel();return;}
+  sess=newSess('review',q);
+  showSess();
+}
+function showSess(){
+  $('learnPanel').classList.add('hide');$('finBox').classList.add('hide');
+  $('sessBox').classList.remove('hide');
+  $('sessTitle').textContent=(sess.type==='study'?'新词学习':'复习')+' · '+sess.lex;
+  $('fcTag').textContent=sess.type==='study'?'NEW':'REVIEW';
+  renderCard();
+}
+function cur(){return sess.W[sess.M[sess.queue[sess.idx]]];}
+function renderCard(){
+  const it=cur();
+  $('fc').classList.remove('flipped');
+  $('gGood').disabled=true;$('gBad').disabled=true;
+  const ph='/'+(it.us||it.uk||'')+'/';
+  $('fWord').textContent=it.w;$('fPhon').textContent=ph;
+  $('bWord').textContent=it.w;$('bPhon').textContent=ph;
+  $('bTrans').innerHTML=it.t.map(t=>'<div class="tr"><span class="pos">'+t.p+'</span><span>'+t.c+'</span></div>').join('');
+  $('bEx').innerHTML=it.s?'<p class="en">'+it.s.e+'</p><p class="cn">'+it.s.c+'</p>':'';
+  $('sessBar').style.width=(sess.idx/sess.queue.length*100)+'%';
+  $('sessCount').textContent=sess.idx+'/'+sess.queue.length;
+}
+function reveal(){
+  if($('fc').classList.contains('flipped'))return;
+  $('fc').classList.add('flipped');
+  $('gGood').disabled=false;$('gBad').disabled=false;
+  speak(cur().w);
+}
+$('fc').addEventListener('click',reveal);
+$('spkFront').addEventListener('click',e=>{e.stopPropagation();speak(cur().w);});
+$('spkBack').addEventListener('click',e=>{e.stopPropagation();speak(cur().w);});
+$('gGood').addEventListener('click',()=>grade(true));
+$('gBad').addEventListener('click',()=>grade(false));
+
+function grade(good){
+  if(!sess||$('gGood').disabled)return;
+  const w=sess.queue[sess.idx],now=Date.now(),st=db.words[w];
+  if(sess.type==='study'){
+    if(!st){ // 第一次见这个词
+      db.words[w]={s:good?1:0,due:now+(good?IV[1]:IV[0]),added:dstr(),u:now};
+      todayLog().learned++;sess.firstNew++;
+    }else{applyGrade(w,good,now);}
+    if(!good){sess.again++;}
+  }else{
+    applyGrade(w,good,now);todayLog().reviewed++;
+  }
+  if(good)sess.good++;else sess.bad++;
+  if(!good&&(sess.requeue[w]||0)<2){sess.requeue[w]=(sess.requeue[w]||0)+1;sess.queue.push(w);}
+  save();renderHeader();
+  sess.idx++;
+  if(sess.idx>=sess.queue.length)finish();
+  else renderCard();
+}
+function applyGrade(w,good,now){
+  const st=db.words[w];
+  if(good){st.s=Math.min(st.s+1,6);st.due=now+IV[st.s];}
+  else{st.s=0;st.due=now+IV[0];}
+  st.u=now;
+}
+$('btnQuit').addEventListener('click',()=>{
+  sess=null;toast('本组已结束，完成的都保存好了');
+  switchTab('home');
+});
+
+function finish(){
+  const type=sess.type,fn=sess.firstNew,gd=sess.good,bd=sess.bad;
+  let justChecked=false;
+  if(fn+gd+bd>0&&!isCheckedIn()){checkin();justChecked=true;}
+  confetti();
+  const s=stats();
+  let summary='';
+  if(type==='study')summary='<span>新学 '+fn+' 个</span>'+(bd?'<span>标记不认识 '+bd+'</span>':'');
+  else summary='<span>复习 '+(gd+bd)+' 次</span><span>认识 '+gd+'</span>'+(bd?'<span>待加强 '+bd+'</span>':'');
+  const due=dueList().length;
+  let acts='';
+  if(type==='study')acts=(addedToday()<db.settings.goal)
+      ?'<button class="btn" data-act="startStudy">继续学习</button>'
+      :'<button class="btn" data-act="startStudy10">再学 10 个</button>';
+  else acts=due?'<button class="btn green" data-act="startReview">继续复习</button>':'';
+  acts+='<button class="btn ghost" data-act="goHome">回首页</button>';
+  $('sessBox').classList.add('hide');
+  const fin=$('finBox');fin.classList.remove('hide');
+  fin.innerHTML='<div class="card center-box"><div class="big">'+ico('check',40)+'</div><h2>'+(type==='study'?'本组学习完成':'复习完成')+'</h2>'
+    +'<div class="fin-stats">'+summary+'</div>'
+    +'<p>'+(justChecked?('已自动打卡 · 连续 '+streak()+' 天'):'今日已打卡')+' · 已掌握 '+s.master+' 词</p>'
+    +'<div class="btn-row">'+acts+'</div></div>';
+  renderHeader();
+  sess=null;
+}
+$('finBox').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act;
+  if(act==='startStudy')startStudy();
+  else if(act==='startStudy10')startStudy(10);
+  else if(act==='startReview')startReview();
+  else if(act==='goHome')switchTab('home');
+});
+
+/* ---------- 词库 ---------- */
+let listShown=100;
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();
+  const items=[];
+  for(let i=0;i<TOTAL;i++){
+    const w=WORDS[i];
+    if(q&&!(w.w.toLowerCase().includes(q)||w.t.some(t=>t.c.includes(q))))continue;
+    items.push(w);
+    if(items.length>listShown)break;
+  }
+  const box=$('wordList');
+  let html='';
+  for(const w of items.slice(0,listShown)){
+    const st=db.words[w.w];
+    const cls=st?(st.s>=4?'s2':'s1'):'s0';
+    const txt=st?(st.s>=4?'已掌握':'复习中'):'未学';
+    html+='<div class="wrow"><div class="wl"><b>'+w.w+'</b><span class="phon">'+(w.us||w.uk?'/'+(w.us||w.uk)+'/':'')+'</span>'
+      +'<p>'+w.t.map(t=>(t.p?t.p+'. ':'')+t.c).join('；')+'</p></div><span class="chip '+cls+'">'+txt+'</span></div>';
+  }
+  box.innerHTML=html||'<p class="muted" style="text-align:center;padding:20px 0">没有找到匹配的单词</p>';
+  $('qCount').textContent=q?items.length+' 条结果':'共 '+TOTAL+' 词';
+  $('moreBtn').classList.toggle('hide',items.length<=listShown);
+}
+$('q').addEventListener('input',()=>{listShown=100;renderList();});
+$('moreBtn').addEventListener('click',()=>{listShown+=100;renderList();});
+
+/* ---------- 设置 ---------- */
+/* ---------- 词库导入 ---------- */
+
+/* 把各种来源的条目统一成内部格式 {w,uk,us,t:[{p,c}],s:{e,c}|null} */
+function normEntry(raw){
+  if(raw==null)return null;
+
+  // 纯文本行："word<分隔符>释义"
+  if(typeof raw==='string'){
+    const s=raw.trim();
+    if(!s||s[0]==='#')return null;
+    let m=s.match(/^([A-Za-z][A-Za-z'’\-. ]{0,40}?)\s*[\t,，;；|]\s*(.+)$/)
+         || s.match(/^([A-Za-z][A-Za-z'’\-.]{0,40})\s+(.+)$/);
+    if(!m)return null;
+    return {w:m[1].trim(),uk:'',us:'',t:[{p:'',c:m[2].trim()}],s:null};
+  }
+  if(typeof raw!=='object')return null;
+
+  const w=raw.w||raw.word||raw.headWord||raw.headword||raw.name||raw.term;
+  if(typeof w!=='string'||!w.trim())return null;
+
+  let t=[];
+  if(Array.isArray(raw.t)){
+    t=raw.t.map(x=>typeof x==='string'
+      ?{p:'',c:x}
+      :{p:String(x.p||x.pos||x.partOfSpeech||''),c:String(x.c||x.tranCn||x.def||x.meaning||x.translation||'')}
+    ).filter(x=>x.c);
+  }else if(Array.isArray(raw.trans)){
+    t=raw.trans.map(x=>({p:String(x.pos||x.p||''),c:String(x.tranCn||x.c||x.meaning||'')})).filter(x=>x.c);
+  }else{
+    const c=raw.c||raw.cn||raw.meaning||raw.def||raw.definition||raw.translation
+          ||(typeof raw.trans==='string'?raw.trans:'');
+    if(c)t=[{p:String(raw.p||raw.pos||''),c:String(c)}];
+  }
+  if(!t.length)return null;
+
+  let s=null;
+  if(raw.s){
+    s=typeof raw.s==='string'?{e:raw.s,c:''}:{e:String(raw.s.e||raw.s.en||''),c:String(raw.s.c||raw.s.cn||'')};
+  }else if(raw.sentence&&typeof raw.sentence==='object'){
+    s={e:String(raw.sentence.e||raw.sentence.en||''),c:String(raw.sentence.c||raw.sentence.cn||'')};
+  }
+  if(s&&!s.e&&!s.c)s=null;
+
+  return{
+    w:w.trim(),
+    uk:String(raw.uk||raw.ukphone||raw.phonetic||raw.phone||'').trim(),
+    us:String(raw.us||raw.usphone||'').trim(),
+    t:t,
+    s:s
+  };
+}
+
+/* 解析文本/JSON 为词条数组 */
+function parseWordSet(text){
+  const src=String(text||'').trim();
+  if(!src)return{error:'内容为空'};
+
+  let arr=null;
+  if(src[0]==='['||src[0]==='{'){
+    let json;
+    try{json=JSON.parse(src);}catch(e){return{error:'JSON 解析失败：'+e.message};}
+    if(Array.isArray(json))arr=json;
+    else if(json&&Array.isArray(json.words))arr=json.words;
+    else if(json&&Array.isArray(json.list))arr=json.list;
+    else if(json&&Array.isArray(json.data))arr=json.data;
+    else return{error:'JSON 里没找到单词数组（应为数组，或含 words 数组的对象）'};
+  }else{
+    arr=src.split(/\r?\n/);
+  }
+
+  const out=[],seen=new Set();
+  let bad=0;
+  for(const item of arr){
+    // 空行与 # 注释属于正常排版，不能计入「无法识别的行」——
+    // 否则一个带空行排版的词表会报出几百条误导性的跳过提示。
+    if(typeof item==='string'&&(!item.trim()||item.trim()[0]==='#'))continue;
+    const e=normEntry(item);
+    if(!e){bad++;continue;}
+    const k=e.w.toLowerCase();
+    if(seen.has(k))continue;
+    seen.add(k);
+    out.push(e);
+  }
+  return{words:out,bad:bad,total:arr.length};
+}
+
+/* 真正落库 */
+function importLexicon(name,entries){
+  name=String(name||'').trim().slice(0,24);
+  if(!name)return{error:'请填写词库名称'};
+  if(name===BUILTIN_LEX)return{error:'该名称已被内置词库占用，请换一个'};
+  if(!entries.length)return{error:'没有解析出任何有效词条'};
+
+  const final=entries.slice(0,LEX_MAX_WORDS);
+  db.lexicons[name]={w:final,ts:Math.max(Date.now(),(db.lexDeleted[name]||0)+1)};
+  db.activeLex=name;
+  db.lexU=Date.now();
+  save();
+  applyLexicon();
+  if(sess){sess=null;}
+  return{ok:true,count:final.length,truncated:entries.length>final.length};
+}
+
+function renderLexList(){
+  $('lexNow').textContent=curLex;
+  const rows=[];
+
+  // 内置词库始终列在最前
+  rows.push('<div class="wrow"><div class="wl"><b>'+esc(BUILTIN_LEX)+'</b>'
+    +'<p>'+BUILTIN_WORDS.length+' 个词 · 内置</p></div>'
+    +(db.activeLex
+        ?'<button class="btn ghost" data-lex="" style="padding:7px 14px;font-size:13px">切换</button>'
+        :'<span class="chip s2">使用中</span>')
+    +'</div>');
+
+  const names=Object.keys(db.lexicons||{});
+  for(const n of names){
+    const L=db.lexicons[n];
+    const on=(db.activeLex===n);
+    // 服务端可能因体积预算裁剪过词条 —— 必须如实告诉用户，
+    // 否则他会以为导入成功且词库是完整的，背到后面才发现词少了。
+    const cut=L.truncated
+      ?'<p class="warn">词条过多，已被服务端按体积上限裁剪（原始 '+
+        (L.origWords||'?')+' 词，现保留 '+L.w.length+' 词）</p>'
+      :'';
+    rows.push('<div class="wrow"><div class="wl"><b>'+esc(n)+'</b>'
+      +'<p>'+L.w.length+' 个词 · 导入于 '+(L.ts?new Date(L.ts).toLocaleDateString():'—')+'</p>'
+      +cut+'</div>'
+      +(on?'<span class="chip s2">使用中</span>'
+          :'<button class="btn ghost" data-lex="'+esc(n)+'" style="padding:7px 14px;font-size:13px">切换</button>')
+      +'<button class="btn ghost" data-del="'+esc(n)+'" style="padding:7px 12px;font-size:13px;margin-left:6px">删除</button>'
+      +'</div>');
+  }
+  if(!names.length){
+    rows.push('<p class="muted small" style="margin-top:10px">尚未导入自定义词库</p>');
+  }
+  $('lexList').innerHTML=rows.join('');
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function openPasteBox(show){
+  $('pasteBox').classList.toggle('hide',!show);
+  if(show){$('lexMsg').textContent='';setTimeout(()=>$('lexName').focus(),50);}
+}
+$('btnPasteLex').addEventListener('click',()=>openPasteBox(true));
+$('btnCancelPaste').addEventListener('click',()=>openPasteBox(false));
+$('btnImportLex').addEventListener('click',()=>$('fileLex').click());
+
+$('fileLex').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>8*1024*1024){toast('文件过大（上限 8MB）');return;}
+  const r=new FileReader();
+  r.onload=()=>{
+    const guess=(f.name||'').replace(/\.[^.]+$/,'').slice(0,24)||'我的词库';
+    doImport(guess,r.result);
+  };
+  r.readAsText(f);
+});
+
+$('btnDoImport').addEventListener('click',()=>{
+  doImport($('lexName').value,$('lexText').value);
+});
+
+function doImport(name,text){
+  const p=parseWordSet(text);
+  if(p.error){$('lexMsg').textContent=p.error;toast(p.error);return;}
+  if(!p.words.length){
+    $('lexMsg').textContent='没有解析出有效词条（共读到 '+p.total+' 行）。请检查格式。';
+    return;
+  }
+  const r=importLexicon(name,p.words);
+  if(r.error){$('lexMsg').textContent=r.error;toast(r.error);return;}
+
+  let msg='已导入「'+$('lexNow').textContent+'」'+r.count+' 个词';
+  if(p.bad)msg+='，跳过 '+p.bad+' 条无法识别的行';
+  if(r.truncated)msg+='（超出上限，已截断到 '+LEX_MAX_WORDS+'）';
+  $('lexMsg').textContent='';
+  $('pasteBox').classList.add('hide');
+  $('lexText').value='';$('lexName').value='';
+  renderLexList();
+  closeModal();
+  toast(msg);
+  if(MODE==='server')scheduleSync();
+  switchTab('home');
+}
+
+$('lexList').addEventListener('click',e=>{
+  const sw=e.target.closest('[data-lex]');
+  if(sw){
+    db.activeLex=sw.dataset.lex||'';
+    db.lexU=Date.now();
+    save();applyLexicon();
+    if(sess)sess=null;
+    renderLexList();closeModal();
+    toast('已切换到「'+curLex+'」');
+    if(MODE==='server')scheduleSync();
+    switchTab('home');
+    return;
+  }
+  const del=e.target.closest('[data-del]');
+  if(del){
+    const n=del.dataset.del;
+    if(!confirm('删除词库「'+n+'」？该词库的学习记录会保留，但词表本身会移除。'))return;
+    db.lexDeleted[n]=Math.max(Date.now(),db.lexicons[n]?.ts||0,db.lexDeleted[n]||0)+1;
+    delete db.lexicons[n];
+    if(db.activeLex===n){db.activeLex='';db.lexU=Date.now();}
+    save();applyLexicon();
+    if(sess)sess=null;
+    renderLexList();
+    toast('已删除「'+n+'」');
+    if(MODE==='server')scheduleSync();
+  }
+});
+
+/* 应用名称（表头标题） */
+$('titleInput').addEventListener('input',()=>{
+  db.settings.title=$('titleInput').value.trim().slice(0,24);
+  db.settings.tu=Date.now();
+  renderTitle();
+  save();
+});
+
+function openModal(){
+  renderGoalPills();
+  renderLexList();
+  $('titleInput').value=db.settings.title||'';
+  renderTitle();                       // 打开设置时同步一次预览
+  $('pasteBox').classList.add('hide');
+  $('lexMsg').textContent='';
+  $('modal').classList.remove('hide');
+}
+function closeModal(){$('modal').classList.add('hide');}
+
+function renderGoalPills(){
+  $('goalPills').innerHTML=[10,15,20,30,50].map(n=>
+    '<button class="'+(db.settings.goal===n?'on':'')+'" data-g="'+n+'">'+n+' 个/天</button>').join('');
+}
+$('goalPills').addEventListener('click',e=>{
+  const b=e.target.closest('[data-g]');if(!b)return;
+  db.settings.goal=+b.dataset.g;db.settings.u=Date.now();save();renderGoalPills();toast('每日目标已设为 '+b.dataset.g+' 个');
+});
+$('btnSettings').addEventListener('click',openModal);
+$('btnCloseModal').addEventListener('click',closeModal);
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});
+$('btnExport').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(db)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='words-backup-'+dstr()+'.json';a.click();URL.revokeObjectURL(a.href);
+  toast('备份已导出（含导入的词库）');
+});
+$('btnImport').addEventListener('click',()=>$('fileImport').click());
+$('fileImport').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);
+    if(!d||typeof d!=='object'||!d.words||!d.log||!d.checkins||!d.settings)throw 0;
+    if(!confirm('导入将覆盖当前学习记录，确定继续吗？'))return;
+    const imported=normLocalDB(d);
+    const random=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+    imported.resetId=CET4Sync.nextResetId((db.resetId||'')>(imported.resetId||'')?db.resetId:imported.resetId,random);
+    db=imported;
+    applyLexicon();
+    if(sess)sess=null;
+    save();closeModal();switchTab('home');toast('导入成功');
+  }catch(err){toast('备份文件格式不正确');}};
+  r.readAsText(f);e.target.value='';
+});
+$('btnClear').addEventListener('click',()=>{
+  if(!confirm('确定清空所有学习记录吗？此操作不可恢复。'))return;
+  if(!confirm('再次确认：真的要清空吗？建议先导出备份。'))return;
+  // 清空的是学习记录，不是账号偏好 —— 每日目标、应用名称、导入的词库都保留
+  const random=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  db={words:{},log:{},checkins:{},settings:db.settings,
+      lexicons:db.lexicons||{},activeLex:db.activeLex||'',lexU:db.lexU||0,
+      lexDeleted:db.lexDeleted||{},resetId:CET4Sync.nextResetId(db.resetId,random)};
+  save();
+  if(sess)sess=null;
+  if(MODE==='server')scheduleSync();
+  closeModal();switchTab('home');toast('已清空全部学习记录');
+});
+$('btnLogout').addEventListener('click',async()=>{
+  if(!confirm('确定退出当前账号吗？学习记录已同步到服务器。'))return;
+  try{await api('/auth/logout',{});}catch(e){}
+  dropToken();
+  location.reload();
+});
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown',e=>{
+  if(!$('modal').classList.contains('hide')){if(e.key==='Escape')$('modal').classList.add('hide');return;}
+  if(!$('loginOv').classList.contains('hide')){
+    if(e.key==='Enter')auth('login');
+    return;
+  }
+  if(tab!=='learn'||!sess)return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();reveal();}
+  else if(e.key==='1'&&!$('gBad').disabled)grade(false);
+  else if(e.key==='2'&&!$('gGood').disabled)grade(true);
+});
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const cv=$('cfx'),ctx=cv.getContext('2d');
+  cv.width=innerWidth;cv.height=innerHeight;cv.style.display='block';
+  const cs=window.getComputedStyle?getComputedStyle(document.documentElement):null;
+  const colors=['--acc','--acc2','--acc3','--ink'].map(v=>(cs&&cs.getPropertyValue(v).trim())||'#8c8c8c');
+  const ps=[];
+  for(let i=0;i<150;i++)ps.push({
+    x:Math.random()*cv.width,y:-30-Math.random()*cv.height*.4,
+    w:6+Math.random()*6,h:9+Math.random()*8,
+    c:colors[Math.random()*colors.length|0],
+    vy:2.4+Math.random()*3.2,vx:-1.2+Math.random()*2.4,
+    r:Math.random()*Math.PI,vr:-.12+Math.random()*.24});
+  let t=0;
+  (function step(){
+    t++;ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}
+    if(t<200)requestAnimationFrame(step);
+    else{ctx.clearRect(0,0,cv.width,cv.height);cv.style.display='none';}
+  })();
+}
+
+/* ---------- 登录层 ---------- */
+function showLogin(msg,busy){
+  $('loginOv').classList.remove('hide');
+  $('liMsg').textContent=msg||'';
+  $('btnReg').disabled=!!busy;$('btnLog').disabled=!!busy;
+}
+// 去统一登录页，登完回到这里
+const LOGIN_URL='/login';
+function auth(kind){
+  location.href=LOGIN_URL+'?next='+encodeURIComponent(location.href)+(kind==='register'?'&register=1':'');
+}
+$('btnReg').addEventListener('click',()=>auth('register'));
+$('btnLog').addEventListener('click',()=>auth('login'));
+
+function enterApp(name){
+  ME=name;
+  LS='cet4_u_'+name;
+  if(!localStorage.getItem(LS)){
+    const legacy=localStorage.getItem('cet4_v1');
+    if(legacy){try{const d=JSON.parse(legacy);
+      if(d&&d.words&&Object.keys(d.words).length){
+        localStorage.setItem(LS,legacy);
+        toast('已导入本机原有的学习记录');
+        // 迁移后立即消费掉单机存档，避免同一份数据被复制进之后登录的每个账号
+        localStorage.removeItem('cet4_v1');
+      }
+    }catch(e){}}
+  }
+  $('loginOv').classList.add('hide');
+  $('userChip').classList.remove('hide');
+  $('userName').textContent=name;
+  $('acctBox').classList.remove('hide');
+  $('acctName').textContent=name;
+  $('pageFoot').textContent='已登录：'+name+' · 数据自动云端同步';
+  $('storageTip').textContent='进度已同步到服务器';
+  startApp();
+  doSync();
+}
+function startApp(){
+  initDB();
+  applyLexicon();
+  renderHeader();
+  switchTab('home');
+}
+
+/* ---------- 启动 ---------- */
+(async function boot(){
+  // 先把本机缓存的标题应用上，这样登录页也能显示用户设过的名字
+  // （此时 db 还没加载，appTitle() 会回退到缓存）
+  renderTitle();
+
+  const forceLocal=new URLSearchParams(location.search).has('offline');
+  if(location.protocol==='file:'||forceLocal){
+    MODE='standalone';LS='cet4_v1';
+    startApp();
+    return;
+  }
+  MODE='server';
+  showLogin('正在连接服务器…',true);
+  try{await api('/api/ping');}
+  catch(e){showLogin('无法连接服务器，请检查网络后刷新重试');return;}
+  const old=curToken();
+  if(old){
+    try{await fetch('/auth/upgrade',{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+old},body:'{}'});}catch(e){}
+    dropToken();
+  }
+  try{const me=await api('/auth/me');
+    if(me&&me.name){enterApp(me.name);return;}}
+  catch(e){}
+  showLogin('');
+})();
+</script>
+</body>
+</html>

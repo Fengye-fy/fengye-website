@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>登录 · fengyefy</title>
+<link rel="stylesheet" href="/auth/assets/auth.css">
+</head>
+<body>
+<main class="box">
+  <a class="brand" href="/">fengyefy</a>
+  <h1 id="title">登录</h1>
+  <p class="note" id="note" hidden></p>
+
+  <form id="form" novalidate>
+    <label id="fName"><span>用户名</span><input id="name" autocomplete="username" maxlength="16" autocapitalize="off" spellcheck="false"></label>
+    <label id="fEmail" hidden><span>邮箱</span><input id="email" type="email" autocomplete="email" maxlength="120" autocapitalize="off" spellcheck="false"></label>
+    <div id="fMailCode" class="field" hidden><span>邮箱验证码</span>
+      <div class="inline"><input id="mcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="send" class="ghost" type="button">发验证码</button></div>
+    </div>
+    <label id="fOld" hidden><span>原密码</span><input id="old" type="password" autocomplete="current-password"></label>
+    <label id="fPw" hidden><span>密码</span><input id="pw" type="password" autocomplete="current-password"></label>
+    <label id="fPw2" hidden><span>再输一次</span><input id="pw2" type="password" autocomplete="new-password"></label>
+    <div id="qr" class="qr" hidden><img id="qrImg" alt="两步验证二维码"><code id="qrKey"></code></div>
+    <label id="fCode" hidden><span>验证码</span><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <label id="fRemember" class="check" hidden><input id="remember" type="checkbox" checked>记住这台设备（30 天免登录、免验证码）</label>
+    <p class="msg" id="msg" role="alert"></p>
+    <button id="go" type="submit">继续</button>
+  </form>
+  <p class="alt" id="alt"></p>
+  <p class="alt" id="alt2"></p>
+
+  <section id="acct" hidden>
+    <h2>邮箱</h2>
+    <p class="sub" id="mailNow"></p>
+    <form id="mailForm" novalidate hidden>
+      <label><span>新邮箱</span><input id="bEmail" type="email" autocomplete="email" maxlength="120" autocapitalize="off" spellcheck="false"></label>
+      <div class="field"><span>邮箱验证码</span>
+        <div class="inline"><input id="bCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="bSend" class="ghost" type="button">发验证码</button></div>
+      </div>
+      <p class="msg" id="bMsg" role="alert"></p>
+      <button id="bGo" type="submit">绑定</button>
+    </form>
+    <h2>登录中的设备</h2>
+    <ul id="sessions"></ul>
+    <h2 id="hDevices" hidden>记住的设备（登录时免验证码）</h2>
+    <ul id="devices"></ul>
+    <div class="row">
+      <button id="btnOthers" class="ghost" type="button">退出其他设备</button>
+      <button id="btnLogout" class="ghost" type="button">退出登录</button>
+    </div>
+  </section>
+</main>
+<script src="/auth/assets/auth.js"></script>
+</body>
+</html>
